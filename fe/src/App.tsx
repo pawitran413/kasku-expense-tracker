@@ -1,28 +1,12 @@
-import { Button } from "./components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-} from "./components/ui/card";
-import { Input } from "./components/ui/input";
+import AppShell from "./components/layouts/AppShell";
+import DashboardPage from "./pages/DashboardPage";
 
 function App() {
   return (
-    <div className="max-w-sm">
-      <Card>
-        <CardHeader>Register</CardHeader>
-        <CardContent>
-          <Input></Input>
-          <Input></Input>
-          <Input></Input>
-        </CardContent>
-        <CardFooter>
-          <Button>Register</Button>
-        </CardFooter>
-      </Card>
-    </div>
-  );
+    <AppShell>
+      <DashboardPage />
+    </AppShell>
+  )
 }
 
 export default App;
