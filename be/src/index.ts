@@ -1,6 +1,8 @@
 import express from "express";
 import { PORT } from "./config.ts";
 import { pool } from "./db.ts";
+import authRoutes from "./routes/auth.routes.ts";
+import { errorHandler } from "./middleware/errorHandler.ts";
 
 const app = express();
 app.use(express.json());
@@ -9,6 +11,10 @@ app.get("/health", async (_req, res) => {
   await pool.query("SELECT 1");
   res.json({ status: "ok" });
 });
+
+app.use("/auth", authRoutes);
+
+app.use(errorHandler);
 
 const server = app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);

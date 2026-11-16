@@ -1,0 +1,65 @@
+import argon2 from "argon2";
+import jwt from "jsonwebtoken";
+import { z } from "zod";
+import type { Request, Response } from "express";
+import * as users from "../repositories/users.repository.ts";
+import { JWT_SECRET } from "../config.ts";
+
+const registerSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  email: z.string().trim().toLowerCase().pipe(z.email()),
+  password: z.string().min(8).max(128),
+});
+
+const loginSchema = registerSchema.pick({ email: true, password: true });
+
+export default {
+  register: async (req: Request, res: Response) => {
+    const parsed = registerSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res
+        .status(400)
+        .json({
+          error: "Input tidak valid",
+          fields: z.flattenError(parsed.error).fieldErrors,
+        });
+      return;
+    }
+    const { name, email, password } = parsed.data;
+
+    const passwordHash = await argon2.hash(password);
+    const user = await users.createUser(name, email, passwordHash);
+    res.status(201).json(user);
+  },
+
+  login: async (req: Request, res: Response) => {
+    const parsed = loginSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Input tidak valid" });
+      return;
+    }
+    const { email, password } = parsed.data;
+
+    const user = await users.findUserByEmail(email);
+    const valid = users && (await argon2.verify(user.passwordHash, password));
+    if (!user || !valid) {
+      res.status(401).json({ error: "Email atau password salah" });
+      return;
+    }
+
+    const token = jwt.sign({}, JWT_SECRET, {
+      subject: String(user.id),
+      expiresIn: "1h",
+    });
+    res.json({ token });
+  },
+
+  me: async (req: Request, res: Response) => {
+    const user = await users.findUserById(req.userId);
+    if (!user) {
+      res.status(404).json({ error: "User tidak ditemukan" });
+      return;
+    }
+    res.json(user);
+  },
+};
