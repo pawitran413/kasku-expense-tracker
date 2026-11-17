@@ -2,6 +2,7 @@ import express from "express";
 import { PORT } from "./config.ts";
 import { pool } from "./db.ts";
 import authRoutes from "./routes/auth.routes.ts";
+import categoryRoutes from "./routes/categories.routes.ts";
 import { errorHandler } from "./middleware/errorHandler.ts";
 
 const app = express();
@@ -13,6 +14,7 @@ app.get("/health", async (_req, res) => {
 });
 
 app.use("/auth", authRoutes);
+app.use("/categories", categoryRoutes);
 
 app.use(errorHandler);
 
