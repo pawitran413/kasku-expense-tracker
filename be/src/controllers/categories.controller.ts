@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
 import * as categories from "../repositories/categories.repository.ts";
+import { idSchema } from "../schemas.ts";
 
 const nameSchema = z.object({
   name: z
@@ -9,8 +10,6 @@ const nameSchema = z.object({
     .min(1, "Nama kategori wajib diisi")
     .max(50, "Nama kategori maksimal 50 karakter"),
 });
-
-const idSchema = z.coerce.number().int().positive().max(2147483647);
 
 export default {
   list: async (req: Request, res: Response) => {
