@@ -7,7 +7,18 @@ const CONFLICT_MESSAGES: Partial<Record<string, string>> = {
   transactions_category_id_fkey: "Kategori masih dipakai transaksi",
 };
 
-export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+const CLIENT_ERROR_MESSAGES: Partial<Record<string, string>> = {
+  "entity.parse.failed": "Body bukan JSON yang valid",
+  "entity.too.large": "Body terlalu besar",
+  "encoding.unsupported": "Encoding body tidak didukung",
+};
+
+export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
+  if (res.headersSent) {
+    next(err);
+    return;
+  }
+
   if (
     err instanceof pg.DatabaseError &&
     (err.code === "23505" || err.code === "23503")
@@ -20,6 +31,13 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
       (err.constraint && CONFLICT_MESSAGES[err.constraint]) ?? fallback;
     res.status(409).json({ error: message });
     return;
+  }
+
+  const status: unknown = err?.status;
+  if (typeof status === "number" && status >= 400 && status < 500) {
+    res.status(status).json({
+      error: CLIENT_ERROR_MESSAGES[err.type as string] ?? "Request tidak valid",
+    });
   }
 
   console.error(err);

@@ -17,7 +17,7 @@ app.use(
     maxAge: 600,
   }),
 );
-app.use(express.json());
+app.use(express.json({ limit: "10kb" }));
 
 app.get("/health", async (_req, res) => {
   await pool.query("SELECT 1");
