@@ -1,5 +1,6 @@
 import express from "express";
-import { PORT } from "./config.ts";
+import cors from "cors";
+import { CORS_ORIGINS, PORT } from "./config.ts";
 import { pool } from "./db.ts";
 import authRoutes from "./routes/auth.routes.ts";
 import categoryRoutes from "./routes/categories.routes.ts";
@@ -7,6 +8,15 @@ import transactionRoutes from "./routes/transactions.routes.ts";
 import { errorHandler } from "./middleware/errorHandler.ts";
 
 const app = express();
+
+app.use(
+  cors({
+    origin: CORS_ORIGINS,
+    methods: ["GET", "POST", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    maxAge: 600,
+  }),
+);
 app.use(express.json());
 
 app.get("/health", async (_req, res) => {
