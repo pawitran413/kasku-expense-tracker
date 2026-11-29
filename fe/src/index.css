@@ -6,6 +6,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --shadow-card: 0 30px 60px 0 rgba(0, 0, 0, 0.45);
+
   --color-accent-green: #8fd19e;
   --color-accent-coral: #f4a58a;
   --color-accent-yellow: #dfe57f;

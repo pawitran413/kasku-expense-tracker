@@ -1,17 +1,19 @@
 import { Navigate, Route, Routes } from "react-router";
-import AppShell from "./components/layouts/AppShell";
 import DashboardPage from "./pages/DashboardPage";
 import HistoryPage from "./pages/HistoryPage";
+import LoginPage from "./pages/auth/LoginPage";
+import RegisterPage from "./pages/auth/RegisterPage";
 
 function App() {
   return (
-    <AppShell>
-      <Routes>
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="dashboard" element={<DashboardPage />} />
-        <Route path="history" element={<HistoryPage />} />
-      </Routes>
-    </AppShell>
+    <Routes>
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      <Route path="dashboard" element={<DashboardPage />} />
+      <Route path="history" element={<HistoryPage />} />
+
+      <Route path="auth/login" element={<LoginPage />} />
+      <Route path="auth/register" element={<RegisterPage />} />
+    </Routes>
   );
 }
 
