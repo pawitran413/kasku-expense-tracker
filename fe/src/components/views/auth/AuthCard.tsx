@@ -34,9 +34,9 @@ const AuthCard = (props: PropTypes) => {
 
   return (
     <AppShell>
-      <Card className="shadow-card grid w-full max-w-250 grid-cols-2 gap-0 rounded-[36px] p-0">
-        <CardHeader className="flex flex-col justify-center rounded-none bg-[#1c1c1c] p-9">
-          <div className="mb-auto flex items-center gap-2.5">
+      <Card className="shadow-card bg-shell flex min-h-screen w-full max-w-250 grid-rows-[auto-1fr] gap-0 rounded-none p-0 md:grid md:min-h-fit md:grid-cols-2 md:rounded-[36px]">
+        <CardHeader className="bg-shell flex flex-col justify-center rounded-none px-5 md:bg-[#1c1c1c] md:p-9">
+          <div className="mt-6 flex items-center gap-2.5 md:mb-auto">
             <div className="bg-accent-green text-ink flex h-9.5 w-9.5 items-center justify-center rounded-full text-lg leading-6.75 font-semibold tracking-[0.44px]">
               K
             </div>
@@ -44,15 +44,15 @@ const AuthCard = (props: PropTypes) => {
               KasKu
             </span>
           </div>
-          <h2 className="text-[40px] leading-11.5 font-medium tracking-[-0.8px]">
+          <h2 className="hidden text-[40px] leading-11.5 font-medium tracking-[-0.8px] md:flex">
             Catat pengeluaran, tenang tiap hari.
           </h2>
-          <p className="text-muted mb-auto w-full max-w-85 text-[15px] leading-[22.5px] font-normal">
+          <p className="text-muted mb-auto hidden w-full max-w-85 text-[15px] leading-[22.5px] font-normal md:flex">
             Pantau anggaran bulananmu dengan tampilan yang lembut dan ramah di
             mata.
           </p>
         </CardHeader>
-        <CardContent className="bg-shell px-13 py-14">
+        <CardContent className="bg-shell p-5 md:px-13 md:py-14">
           <NavigationMenu className="bg-card mb-7 w-full rounded-full p-1">
             <NavigationMenuList className="flex gap-1">
               <NavigationMenuItem className="flex flex-1">
