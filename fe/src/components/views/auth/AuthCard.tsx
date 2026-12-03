@@ -1,5 +1,4 @@
 import AppShell from "@/components/layouts/AppShell";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   NavigationMenu,
@@ -91,21 +90,8 @@ const AuthCard = (props: PropTypes) => {
           <p className="text-muted mb-5.75 text-sm leading-5.25 font-normal">
             {variants[type].formDescription}
           </p>
-          <form>
-            {children}
-            <Button variant="default" className="w-full">
-              {type === "login" ? "Masuk" : "Buat akun"}
-            </Button>
-            <p className="tetx-sm text-muted mt-7 text-center leading-5.25 font-normal">
-              {type === "login" ? "Belum punya akun?" : "Sudah punya akun?"}
-              <Link
-                to={type === "login" ? "/auth/register" : "/auth/login"}
-                className="text-accent-green ml-1.5 font-medium hover:underline"
-              >
-                {type === "login" ? "Daftar" : "Masuk"}
-              </Link>
-            </p>
-          </form>
+
+          {children}
         </CardContent>
       </Card>
     </AppShell>

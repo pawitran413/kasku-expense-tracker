@@ -1,24 +1,17 @@
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "./input-group";
 import EyeOn from "../icons/EyeOn";
 import EyeOff from "../icons/EyeOff";
 
-interface PropTypes {
-  id: string;
-  placeholder: string;
-}
-
-const PasswordInput = (props: PropTypes) => {
-  const { id, placeholder } = props;
+const PasswordInput = (props: ComponentProps<"input">) => {
   const [isVisible, setIsVisible] = useState(false);
 
   return (
     <InputGroup className="h-14">
       <InputGroupInput
         type={isVisible ? "text" : "password"}
-        id={id}
-        placeholder={placeholder}
         className="h-14"
+        {...props}
       />
       <InputGroupAddon
         align="inline-end"
