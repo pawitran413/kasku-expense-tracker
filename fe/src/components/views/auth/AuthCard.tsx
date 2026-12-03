@@ -1,35 +1,20 @@
 import AppShell from "@/components/layouts/AppShell";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import {
-  NavigationMenu,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-} from "@/components/ui/navigation-menu";
-import type { ReactNode } from "react";
-import { Link, useLocation } from "react-router";
+import { NavLink, Outlet, useLocation } from "react-router";
 
-interface PropTypes {
-  children: ReactNode;
-  type: "login" | "register";
-}
-
-const AuthCard = (props: PropTypes) => {
-  const { children, type } = props;
+const AuthCard = () => {
   const { pathname } = useLocation();
+  const isRegister = pathname === "/auth/register";
 
-  const variants = {
-    login: {
-      formHeader: "Selamat datang kembali",
-      formDescription: "Masuk untuk melanjutkan mencatat pengeluaranmu.",
-    },
-    register: {
-      formHeader: "Buat akun baru",
-      formDescription: "Mulai catat pengeluaranmu dalam hitungan detik.",
-    },
-  };
-
-  const isActive = (path: string) => pathname === path;
+  const content = isRegister
+    ? {
+        formHeader: "Buat akun baru",
+        formDescription: "Mulai catat pengeluaranmu dalam hitungan detik.",
+      }
+    : {
+        formHeader: "Selamat datang kembali",
+        formDescription: "Masuk untuk melanjutkan mencatat pengeluaranmu.",
+      };
 
   return (
     <AppShell>
@@ -52,46 +37,32 @@ const AuthCard = (props: PropTypes) => {
           </p>
         </CardHeader>
         <CardContent className="bg-shell p-5 md:px-13 md:py-14">
-          <NavigationMenu className="bg-card mb-7 w-full rounded-full p-1">
-            <NavigationMenuList className="flex gap-1">
-              <NavigationMenuItem className="flex flex-1">
-                <NavigationMenuLink
-                  active={isActive("/auth/login")}
-                  className="data-active:bg-accent-coral flex h-11 flex-1 items-center justify-center rounded-full"
-                  render={
-                    <Link
-                      to="/auth/login"
-                      className="data-active:text-ink text-[15px] leading-[22.5px] font-medium"
-                    >
-                      Masuk
-                    </Link>
-                  }
-                />
-              </NavigationMenuItem>
-              <NavigationMenuItem className="flex flex-1">
-                <NavigationMenuLink
-                  active={isActive("/auth/register")}
-                  className="data-active:bg-accent-coral flex h-11 flex-1 items-center justify-center rounded-full"
-                  render={
-                    <Link
-                      to="/auth/register"
-                      className="data-active:text-ink text-[15px] leading-[22.5px] font-medium"
-                    >
-                      Daftar
-                    </Link>
-                  }
-                />
-              </NavigationMenuItem>
-            </NavigationMenuList>
-          </NavigationMenu>
+          <div className="bg-card mb-7 flex w-full gap-1 rounded-full p-1">
+            <NavLink
+              to="/auth/login"
+              className={({ isActive }) =>
+                `flex h-11 flex-1 items-center justify-center rounded-full text-[15px] leading-[22.5px] font-medium ${isActive ? "bg-accent-coral text-ink" : "text-muted hover:text-text"}`
+              }
+            >
+              Masuk
+            </NavLink>
+            <NavLink
+              to="/auth/register"
+              className={({ isActive }) =>
+                `flex h-11 flex-1 items-center justify-center rounded-full text-[15px] leading-[22.5px] font-medium ${isActive ? "bg-accent-coral text-ink" : "text-muted hover:text-text"}`
+              }
+            >
+              Daftar
+            </NavLink>
+          </div>
           <h1 className="mb-1.5 text-[32px] leading-[36.8px] font-medium tracking-[-0.64px]">
-            {variants[type].formHeader}
+            {content.formHeader}
           </h1>
           <p className="text-muted mb-5.75 text-sm leading-5.25 font-normal">
-            {variants[type].formDescription}
+            {content.formDescription}
           </p>
 
-          {children}
+          <Outlet />
         </CardContent>
       </Card>
     </AppShell>

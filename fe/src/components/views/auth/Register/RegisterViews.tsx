@@ -4,7 +4,6 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
-import AuthCard from "../AuthCard";
 import { Input } from "@/components/ui/input";
 import PasswordInput from "@/components/ui/password-input";
 import { Button } from "@/components/ui/button";
@@ -17,7 +16,7 @@ const RegisterViews = () => {
     useRegister();
 
   return (
-    <AuthCard type="register">
+    <>
       {errors.root && (
         <p role="alert" className="text-accent-coral mb-2">
           {errors.root?.message}
@@ -132,7 +131,7 @@ const RegisterViews = () => {
           </Link>
         </p>
       </form>
-    </AuthCard>
+    </>
   );
 };
 

@@ -3,16 +3,25 @@ import DashboardPage from "./pages/DashboardPage";
 import HistoryPage from "./pages/HistoryPage";
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
+import { GuestRoute, ProtectedRoute } from "./components/routes/RouteGuards";
+import AuthCard from "./components/views/auth/AuthCard";
 
 function App() {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      <Route path="dashboard" element={<DashboardPage />} />
-      <Route path="history" element={<HistoryPage />} />
 
-      <Route path="auth/login" element={<LoginPage />} />
-      <Route path="auth/register" element={<RegisterPage />} />
+      <Route element={<GuestRoute />}>
+        <Route element={<AuthCard />}>
+          <Route path="/auth/login" element={<LoginPage />} />
+          <Route path="/auth/register" element={<RegisterPage />} />
+        </Route>
+      </Route>
+
+      <Route element={<ProtectedRoute />}>
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/history" element={<HistoryPage />} />
+      </Route>
     </Routes>
   );
 }

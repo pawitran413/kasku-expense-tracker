@@ -4,7 +4,6 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
-import AuthCard from "../AuthCard";
 import { Input } from "@/components/ui/input";
 import PasswordInput from "@/components/ui/password-input";
 import { Button } from "@/components/ui/button";
@@ -16,7 +15,7 @@ const LoginViews = () => {
   const { control, errors, handleSubmit, isSubmitting, onSubmit } = useLogin();
 
   return (
-    <AuthCard type="login">
+    <>
       <form onSubmit={handleSubmit(onSubmit)}>
         {errors.root && (
           <p role="alert" className="text-accent-coral mb-2">
@@ -86,7 +85,7 @@ const LoginViews = () => {
           </Link>
         </p>
       </form>
-    </AuthCard>
+    </>
   );
 };
 
