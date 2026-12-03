@@ -41,7 +41,7 @@ export default {
     const { email, password } = parsed.data;
 
     const user = await users.findUserByEmail(email);
-    const valid = users && (await argon2.verify(user.passwordHash, password));
+    const valid = user && (await argon2.verify(user.passwordHash, password));
     if (!user || !valid) {
       res.status(401).json({ error: "Email atau password salah" });
       return;
