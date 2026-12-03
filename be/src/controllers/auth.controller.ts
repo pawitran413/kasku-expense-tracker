@@ -11,18 +11,19 @@ const registerSchema = z.object({
   password: z.string().min(8).max(128),
 });
 
-const loginSchema = registerSchema.pick({ email: true, password: true });
+const loginSchema = z.object({
+  email: registerSchema.shape.email,
+  password: z.string().min(1).max(128),
+});
 
 export default {
   register: async (req: Request, res: Response) => {
     const parsed = registerSchema.safeParse(req.body);
     if (!parsed.success) {
-      res
-        .status(400)
-        .json({
-          error: "Input tidak valid",
-          fields: z.flattenError(parsed.error).fieldErrors,
-        });
+      res.status(400).json({
+        error: "Input tidak valid",
+        fields: z.flattenError(parsed.error).fieldErrors,
+      });
       return;
     }
     const { name, email, password } = parsed.data;
