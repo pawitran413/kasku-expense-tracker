@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import instance from "@/lib/axios/instance";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isAxiosError } from "axios";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 
 const loginSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email("Email tidak valid")),
@@ -13,6 +13,8 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 
 const useLogin = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from?.pathname || "/dashboard";
 
   const {
     control,
@@ -39,7 +41,7 @@ const useLogin = () => {
       }
 
       localStorage.setItem("token", token);
-      navigate("/dashboard", { replace: true });
+      navigate(from, { replace: true });
     } catch (error) {
       if (isAxiosError(error)) {
         const message =

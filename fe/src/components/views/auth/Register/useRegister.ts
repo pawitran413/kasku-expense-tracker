@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import instance from "@/lib/axios/instance";
 import { isAxiosError } from "axios";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 
 const registerSchema = z
   .object({
@@ -35,6 +35,8 @@ const useRegister = () => {
     },
   });
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from?.pathname || "/dashboard";
 
   const onSubmit = async (values: registerFormValues) => {
     const payload = {
@@ -44,9 +46,17 @@ const useRegister = () => {
     };
 
     try {
-      const res = await instance.post("/auth/register", payload);
-      console.log(res);
-      navigate("/auth/login");
+      await instance.post("/auth/register", payload);
+      const loginRes = await instance.post("/auth/login", {
+        email: values.email,
+        password: values.password,
+      });
+      const token = loginRes.data?.token;
+      if (!token || typeof token !== "string") {
+        throw new Error("Token tidak ditemukan");
+      }
+      localStorage.setItem("token", token);
+      navigate(from, { replace: true });
     } catch (error) {
       if (isAxiosError(error)) {
         const serverFields = error.response?.data.error;
