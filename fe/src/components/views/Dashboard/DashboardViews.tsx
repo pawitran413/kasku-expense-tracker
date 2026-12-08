@@ -1,25 +1,19 @@
 import AppShell from "@/components/layouts/AppShell";
 import Navbar from "@/components/layouts/Navbar";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import {
-  Field,
-  FieldContent,
-  FieldLabel,
-  FieldTitle,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group";
-import { RadioGroupItem } from "@/components/ui/radio-group";
-import { RadioGroup } from "@base-ui/react/radio-group";
+import FormAddTransaction from "./FormAddTransaction/FormAddTransaction";
+import { accentColorVariant } from "@/hooks/useCategory";
 import useDashboard from "./useDashboard";
 
 const DashboardViews = () => {
-  const { dataCategory } = useDashboard();
+  const {
+    average,
+    budgetPercentage,
+    dataSummaryDashboard,
+    remainingBudget,
+    todaySpent,
+    totalThisMonthDashboard,
+  } = useDashboard();
 
   return (
     <AppShell>
@@ -50,19 +44,29 @@ const DashboardViews = () => {
               <Card className="bg-accent-green relative gap-1 rounded-[24px] p-5 md:px-7 md:py-6.5">
                 <CardHeader className="p-0">
                   <p className="text-xs text-[#2f4a36]">
-                    Pengeluaran November 2026
+                    Pengeluaran{" "}
+                    {new Intl.DateTimeFormat("id-ID", {
+                      month: "long",
+                      year: "numeric",
+                    }).format(new Date(Date.now()))}
                   </p>
                 </CardHeader>
                 <CardContent className="p-0">
                   <p className="text-ink mb-3.5 text-[38px] font-semibold tracking-[-1.44px] md:text-[48px]">
-                    Rp1.035.000
+                    Rp
+                    {new Intl.NumberFormat("id-ID").format(
+                      totalThisMonthDashboard,
+                    )}
                   </p>
                   <div className="bg-ink/16 h-2.5 max-w-75 rounded-full">
-                    <div className="bg-ink h-2.5 w-35/100 rounded-full"></div>
+                    <div
+                      style={{ width: `${budgetPercentage}%` }}
+                      className="bg-ink h-2.5 rounded-full"
+                    ></div>
                   </div>
                   <div className="mt-2 flex w-full max-w-75 justify-between">
-                    <p className="text-xs text-[#2f4a36]">35% dari anggaran</p>
-                    <p className="text-xs text-[#2f4a36]">Sisa Rp1.965.000</p>
+                    <p className="text-xs text-[#2f4a36]">{`${budgetPercentage}% dari anggaran`}</p>
+                    <p className="text-xs text-[#2f4a36]">{`Sisa Rp${new Intl.NumberFormat("id-ID").format(remainingBudget)}`}</p>
                   </div>
                 </CardContent>
                 <img
@@ -77,7 +81,7 @@ const DashboardViews = () => {
                     <p className="text-muted text-xs">Hari ini</p>
                   </CardHeader>
                   <CardContent className="p-0">
-                    <p className="text-xl font-medium">Rp0</p>
+                    <p className="text-xl font-medium">{`Rp${new Intl.NumberFormat("id-ID").format(Number(todaySpent))}`}</p>
                   </CardContent>
                 </Card>
                 <Card className="flex flex-col gap-1 rounded-[18px] px-3.5 pt-3.75 pb-3">
@@ -85,7 +89,9 @@ const DashboardViews = () => {
                     <p className="text-muted text-xs">Rata rata per hari</p>
                   </CardHeader>
                   <CardContent className="p-0">
-                    <p className="text-xl font-medium">Rp41.400</p>
+                    <p className="text-xl font-medium">
+                      Rp{new Intl.NumberFormat("id-ID").format(average)}
+                    </p>
                   </CardContent>
                 </Card>
               </div>
@@ -94,135 +100,47 @@ const DashboardViews = () => {
                   <p className="text-base font-medium">Kategori terbesar</p>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-3 p-0">
-                  <div className="flex flex-col gap-1.5">
-                    <div className="flex justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="bg-accent-lilac h-2.5 w-2.5 rounded-full"></div>
-                        <p className="text-sm">Tagihan</p>
+                  {dataSummaryDashboard?.map((category, index) => {
+                    const width = Math.round(
+                      (Number(category.total) /
+                        Number(dataSummaryDashboard[0].total)) *
+                        100,
+                    );
+
+                    return (
+                      <div
+                        className="flex flex-col gap-1.5"
+                        key={category.categoryId}
+                      >
+                        <div className="flex justify-between">
+                          <div className="flex items-center gap-2">
+                            <div
+                              className={`${accentColorVariant[index % accentColorVariant.length].dotClass} h-2.5 w-2.5 rounded-full`}
+                            ></div>
+                            <p className="text-sm">{category.categoryName}</p>
+                          </div>
+                          <p className="text-sm">
+                            Rp
+                            {new Intl.NumberFormat("id-ID").format(
+                              Number(category.total),
+                            )}
+                          </p>
+                        </div>
+                        <div
+                          className={`bg-card-secondary h-2 w-full rounded-full`}
+                        >
+                          <div
+                            style={{ width: `${width}%` }}
+                            className={`${accentColorVariant[index % accentColorVariant.length].dotClass} h-2 rounded-full`}
+                          ></div>
+                        </div>
                       </div>
-                      <p className="text-sm">Rp420.000</p>
-                    </div>
-                    <div className="bg-card-secondary h-2 w-full rounded-full">
-                      <div className="bg-accent-lilac h-2 w-full rounded-full"></div>
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <div className="flex justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="bg-accent-green h-2.5 w-2.5 rounded-full"></div>
-                        <p className="text-sm">Belanja</p>
-                      </div>
-                      <p className="text-sm">Rp314.000</p>
-                    </div>
-                    <div className="bg-card-secondary h-2 w-full rounded-full">
-                      <div className="bg-accent-green h-2 w-3/4 rounded-full"></div>
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <div className="flex items-center gap-2">
-                      <div className="bg-accent-coral h-2.5 w-2.5 rounded-full"></div>
-                      <p className="text-sm">Makan</p>
-                    </div>
-                    <div className="bg-card-secondary h-2 w-full rounded-full">
-                      <div className="bg-accent-coral h-2 w-44/100 rounded-full"></div>
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <div className="flex items-center gap-2">
-                      <div className="bg-accent-yellow h-2.5 w-2.5 rounded-full"></div>
-                      <p className="text-sm">Transport</p>
-                    </div>
-                    <div className="bg-card-secondary h-2 w-full rounded-full">
-                      <div className="bg-accent-yellow h-2 w-1/5 rounded-full"></div>
-                    </div>
-                  </div>
+                    );
+                  })}
                 </CardContent>
               </Card>
             </div>
-            <Card className="flex flex-col gap-2.5 rounded-[24px] p-5.5 lg:col-span-5">
-              <CardHeader className="p-0">
-                <p className="text-base font-medium">Tambah Transaksi</p>
-              </CardHeader>
-              <CardContent className="p-0">
-                <form className="flex flex-col gap-3.5">
-                  <Field className="flex flex-col gap-1.5">
-                    <FieldLabel htmlFor="amount">Jumlah</FieldLabel>
-                    <InputGroup className="h-15.5 px-2.5">
-                      <InputGroupInput
-                        placeholder="0"
-                        className="[appearance:textfield] text-[26px] font-medium placeholder:text-[26px] placeholder:font-medium [&::-webkit-inner-spin-button]:appearance-none"
-                        type="number"
-                        inputMode="numeric"
-                        min={0}
-                        step={500}
-                        id="amount"
-                      />
-                      <InputGroupAddon className="text-muted text-lg">
-                        Rp
-                      </InputGroupAddon>
-                    </InputGroup>
-                  </Field>
-                  <Field className="flex flex-col gap-1.5">
-                    <FieldLabel>Kategori</FieldLabel>
-                    <RadioGroup className="flex flex-wrap items-center gap-2">
-                      {dataCategory?.map((category) => (
-                        <FieldLabel
-                          key={category.id}
-                          htmlFor={category.name.toLowerCase()}
-                          className={`bg-card-secondary has-data-checked:text-ink gap-2 border-none ${category.activeClass}`}
-                        >
-                          <Field
-                            orientation="horizontal"
-                            className="w-fit px-3.5 py-2"
-                          >
-                            <div
-                              className={`group-has-data-checked/field-label:bg-ink h-2.5 w-2.5 self-center rounded-full ${category.dotClass}`}
-                            ></div>
-                            <FieldContent>
-                              <FieldTitle className="text-sm font-medium">
-                                {category.name}
-                              </FieldTitle>
-                            </FieldContent>
-                            <RadioGroupItem
-                              value={category.id}
-                              id={category.name.toLowerCase()}
-                              className="sr-only"
-                            />
-                          </Field>
-                        </FieldLabel>
-                      ))}
-                      <button
-                        className="bg-card-secondary text-muted cursor-pointer rounded-full border-none px-3.5 py-2 text-sm font-medium"
-                        type="button"
-                      >
-                        + Tambah Kategori
-                      </button> 
-                      {dataCategory?.length === 0 &&
-                        "Belum ada kategori tersimpan"}
-                    </RadioGroup>
-                  </Field>
-                  <Field className="flex flex-col gap-1.5">
-                    <FieldLabel>Tanggal</FieldLabel>
-                    <Input
-                      placeholder="0"
-                      className="h-12.5 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:invert"
-                      type="datetime-local"
-                    />
-                  </Field>
-                  <Field className="flex flex-col gap-1.5">
-                    <FieldLabel htmlFor="notes">Catatan (opsional)</FieldLabel>
-                    <Input
-                      id="notes"
-                      placeholder="Misal: Makan siang"
-                      className="h-12.5"
-                    />
-                  </Field>
-                  <Button type="submit" className="mt-5">
-                    Simpan transaksi
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
+            <FormAddTransaction />
           </div>
         </CardContent>
       </Card>

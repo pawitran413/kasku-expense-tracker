@@ -8,7 +8,7 @@ interface CategoryResponse {
   createdAt: string;
 }
 
-const accentColorVariant = [
+export const accentColorVariant = [
   {
     dotClass: "bg-accent-coral",
     activeClass:

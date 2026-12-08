@@ -1,6 +1,5 @@
 import AppShell from "@/components/layouts/AppShell";
 import Navbar from "@/components/layouts/Navbar";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   Field,
@@ -17,17 +16,28 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import useCategory from "@/hooks/useCategory";
 import useTransaction from "@/hooks/useTransaction";
+import useSummary from "../../../hooks/useSummary";
 
 const HistoryViews = () => {
-  const { data: categoryFilter } = useCategory();
-  const { data: dataTransactions } = useTransaction();
+  const {
+    dataTransactions,
+    filterCategory,
+    filteredTransactions,
+    from,
+    month,
+    setFilterCategory,
+    setMonth,
+    totalTransaction,
+    year,
+  } = useTransaction();
+  const { dataSummary, totalThisMonth, totalTransactionPerCategory } =
+    useSummary(year, month, filterCategory);
 
   return (
     <AppShell>
       <Navbar />
-      <Card className="bg-shell w-full max-w-250 gap-6.5 rounded-none border-0 px-4.5 pt-5.5 pb-25 md:rounded-[36px] md:px-9.5 md:py-8.5">
+      <Card className="bg-shell w-full max-w-250 gap-6.5 rounded-none border-0 px-4.5 pt-5.5 pb-25 md:self-start md:rounded-[36px] md:px-9.5 md:py-8.5">
         <CardHeader className="flex flex-col gap-6.5 px-0">
           <div className="m-0 flex w-full items-center justify-between p-0">
             <div className="flex items-center gap-3">
@@ -52,35 +62,58 @@ const HistoryViews = () => {
         <CardContent className="flex flex-col gap-4.5 px-0">
           <section className="flex w-full flex-col items-center gap-6 lg:flex-row">
             <div className="flex w-full gap-2">
-              <Button className="bg-card hover:bg-card/70 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full">
+              <button
+                type="button"
+                onClick={() => {
+                  setFilterCategory("semua");
+                  setMonth((prev) => prev - 1);
+                }}
+                className="bg-card hover:bg-card/70 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full"
+              >
                 <img src="sign.svg" alt="before" className="mr-1 rotate-180" />
-              </Button>
+              </button>
               <div className="bg-card flex h-11 w-full items-center rounded-full px-4.5">
-                November 2026 (bulan ini)
+                {new Intl.DateTimeFormat("id-ID", {
+                  month: "long",
+                  year: "numeric",
+                }).format(new Date(from))}
               </div>
-              <Button className="bg-card hover:bg-card/70 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full">
+              <button
+                onClick={() => {
+                  setFilterCategory("semua");
+                  setMonth((prev) => prev + 1);
+                }}
+                className="bg-card hover:bg-card/70 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full"
+              >
                 <img src="sign.svg" alt="after" className="mx-auto" />
-              </Button>
+              </button>
             </div>
             <div className="flex w-full gap-2.5">
               <div className="bg-accent-coral flex w-full flex-col rounded-[18px] px-3.5 py-3">
                 <p className="text-[13px] font-normal text-[#5a3425]">
                   Total bulan ini
                 </p>
-                <p className="text-ink text-lg font-medium">Rp1.035.000</p>
+                <p className="text-ink text-lg font-medium">
+                  Rp{new Intl.NumberFormat("id-ID").format(totalThisMonth)}
+                </p>
               </div>
               <div className="bg-card flex w-full flex-col rounded-[18px] px-3.5 py-3">
                 <p className="text-muted text-[13px] font-normal">
                   Jumlah transaksi
                 </p>
-                <p className="text-lg font-medium">11</p>
+                <p className="text-lg font-medium">
+                  {filterCategory === "semua"
+                    ? totalTransaction
+                    : totalTransactionPerCategory}
+                </p>
               </div>
             </div>
           </section>
           <section>
             <RadioGroup
               className="flex scrollbar-none gap-2 overflow-x-auto"
-              defaultValue="semua"
+              value={filterCategory}
+              onValueChange={setFilterCategory}
             >
               <FieldLabel
                 key="semua"
@@ -94,7 +127,7 @@ const HistoryViews = () => {
                         Semua
                       </span>
                       <span className="text-muted group-has-data-checked/field-label:bg-ink/14 group-has-data-checked/field-label:text-ink flex items-center rounded-full bg-[#444444] px-1.75 pt-1 text-[11px]">
-                        1
+                        {totalTransaction}
                       </span>
                     </FieldTitle>
                   </FieldContent>
@@ -105,26 +138,26 @@ const HistoryViews = () => {
                   />
                 </Field>
               </FieldLabel>
-              {categoryFilter?.map((category) => (
+              {dataSummary?.map((category) => (
                 <FieldLabel
-                  key={category.name}
-                  htmlFor={category.name.toLowerCase()}
+                  key={category.categoryId}
+                  htmlFor={category.categoryName.toLowerCase()}
                   className="bg-card-secondary dark:has-data-checked:bg-accent-coral relative flex shrink-0 gap-1.75 rounded-full border-none px-3.5 py-2 font-normal"
                 >
                   <Field orientation="horizontal">
                     <FieldContent>
                       <FieldTitle>
                         <span className="group-has-data-checked/field-label:text-ink text-sm">
-                          {category.name}
+                          {category.categoryName}
                         </span>
                         <span className="text-muted group-has-data-checked/field-label:bg-ink/14 group-has-data-checked/field-label:text-ink flex items-center rounded-full bg-[#444444] px-1.75 pt-1 text-[11px]">
-                          1
+                          {category.count}
                         </span>
                       </FieldTitle>
                     </FieldContent>
                     <RadioGroupItem
-                      value={String(category.id)}
-                      id={category.name.toLowerCase()}
+                      value={String(category.categoryId)}
+                      id={category.categoryName.toLowerCase()}
                       className="sr-only"
                     />
                   </Field>
@@ -142,7 +175,7 @@ const HistoryViews = () => {
                 </TableRow>
               </TableHeader>
               <TableBody className="[&_td]:py-3.75 [&_tr]:hover:bg-transparent">
-                {dataTransactions?.map((t) => (
+                {filteredTransactions?.map((t) => (
                   <TableRow className="border-neutral-700" key={t.id}>
                     <TableCell className="text-muted text-sm font-normal">
                       {new Intl.DateTimeFormat("id-ID", {
@@ -153,7 +186,9 @@ const HistoryViews = () => {
                     <TableCell>
                       <p className="text-[15px] font-medium">{t.note}</p>
                       <p className="text-muted flex items-center gap-1.5 text-xs font-normal">
-                        <span className="bg-accent-yellow h-2 w-2 rounded-full"></span>
+                        <span
+                          className={`bg-accent-yellow h-2 w-2 rounded-full`}
+                        ></span>
                         {t.categoryName}
                       </p>
                     </TableCell>
@@ -163,6 +198,13 @@ const HistoryViews = () => {
                     </TableCell>
                   </TableRow>
                 ))}
+                {dataTransactions.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={3} className="text-center">
+                      Belum ada transaksi
+                    </TableCell>
+                  </TableRow>
+                )}
               </TableBody>
             </Table>
           </section>

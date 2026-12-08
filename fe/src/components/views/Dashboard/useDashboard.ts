@@ -1,9 +1,52 @@
-import useCategory from "@/hooks/useCategory";
+import useSummary from "@/hooks/useSummary";
+import useTransaction from "@/hooks/useTransaction";
+import { useMemo } from "react";
 
 const useDashboard = () => {
-  const { data: dataCategory } = useCategory();
+  const now = new Date();
+  const today = now.getDate();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const budget = 300000;
 
-  return { dataCategory };
+  const { dataSummary, totalThisMonth: totalThisMonthDashboard } = useSummary(
+    year,
+    month,
+    "semua",
+  );
+  const { dataTransactions } = useTransaction();
+
+  const dataSummaryDashboard = [...dataSummary].sort(
+    (a, b) => Number(b.total) - Number(a.total),
+  );
+
+  const todaySpent = useMemo(() => {
+    if (!dataTransactions) return 0;
+    const todayLocalStr = new Date().toLocaleDateString("en-CA");
+
+    return dataTransactions
+      .filter((transaction) => {
+        const txLocalStr = new Date(transaction.date).toLocaleDateString(
+          "en-CA",
+        );
+        return txLocalStr === todayLocalStr;
+      })
+      .reduce((acc, item) => acc + Number(item.amount), 0);
+  }, [dataTransactions]);
+
+  const budgetPercentage = Math.round((totalThisMonthDashboard / budget) * 100);
+  const remainingBudget = budget - totalThisMonthDashboard;
+
+  const average = Math.round(totalThisMonthDashboard / today);
+
+  return {
+    average,
+    budgetPercentage,
+    dataSummaryDashboard,
+    remainingBudget,
+    todaySpent,
+    totalThisMonthDashboard,
+  };
 };
 
 export default useDashboard;
