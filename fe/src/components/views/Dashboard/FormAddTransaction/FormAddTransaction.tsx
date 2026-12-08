@@ -102,13 +102,15 @@ const FormAddTransaction = () => {
                       </Field>
                     </FieldLabel>
                   ))}
+                  {dataCategory?.length === 0 && (
+                    <p className="text-muted">Belum ada kategori tersimpan</p>
+                  )}
                   <button
                     className="bg-card-secondary text-muted cursor-pointer rounded-full border-none px-3.5 py-2 text-sm font-medium"
                     type="button"
                   >
                     + Tambah Kategori
                   </button>
-                  {dataCategory?.length === 0 && "Belum ada kategori tersimpan"}
                 </RadioGroup>
                 {fieldState.invalid && (
                   <FieldError errors={[fieldState.error]} />

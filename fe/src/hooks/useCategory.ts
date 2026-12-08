@@ -43,7 +43,7 @@ const useCategory = () => {
       const res = await instance.get("/categories");
       return res.data;
     },
-    staleTime: 1000 * 60 * 1,
+    staleTime: 1000 * 60 * 5,
     select: (categories) =>
       categories.map((item, index) => {
         const variant = accentColorVariant[index % accentColorVariant.length];

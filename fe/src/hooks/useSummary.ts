@@ -21,7 +21,7 @@ const useSummary = (year: number, month: number, filterCategory: string) => {
       });
       return res.data;
     },
-    staleTime: 1000 * 60 * 1,
+    staleTime: 1000 * 60 * 5,
     placeholderData: keepPreviousData,
   });
 

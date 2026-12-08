@@ -9,6 +9,7 @@ const DashboardViews = () => {
   const {
     average,
     budgetPercentage,
+    dataProfile,
     dataSummaryDashboard,
     remainingBudget,
     todaySpent,
@@ -29,12 +30,12 @@ const DashboardViews = () => {
             <span className="text-muted">KasKu</span>
           </div>
           <div className="bg-accent-yellow text-ink flex h-8.5 w-8.5 items-center justify-center rounded-full">
-            A
+            {dataProfile?.name.slice(0, 1).toLocaleUpperCase() ?? ""}
           </div>
         </CardHeader>
         <CardContent className="px-0">
           <div className="mb-6.5">
-            <p className="text-muted text-base leading-[17.6px]">Halo, Pwt</p>
+            <p className="text-muted text-base leading-[17.6px]">{`Halo, ${dataProfile?.name ?? ""}`}</p>
             <h1 className="mt-1 text-[32px] leading-[35.2px] font-medium tracking-[-0.8px] md:text-[40px] md:leading-none">
               Catat pengeluaranmu hari ini
             </h1>
@@ -100,43 +101,49 @@ const DashboardViews = () => {
                   <p className="text-base font-medium">Kategori terbesar</p>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-3 p-0">
-                  {dataSummaryDashboard?.map((category, index) => {
-                    const width = Math.round(
-                      (Number(category.total) /
-                        Number(dataSummaryDashboard[0].total)) *
-                        100,
-                    );
+                  {dataSummaryDashboard.length === 0 ? (
+                    <p className="text-muted text-center">
+                      Belum ada transaksi bulan ini
+                    </p>
+                  ) : (
+                    dataSummaryDashboard?.map((category, index) => {
+                      const width = Math.round(
+                        (Number(category.total) /
+                          Number(dataSummaryDashboard[0].total)) *
+                          100,
+                      );
 
-                    return (
-                      <div
-                        className="flex flex-col gap-1.5"
-                        key={category.categoryId}
-                      >
-                        <div className="flex justify-between">
-                          <div className="flex items-center gap-2">
-                            <div
-                              className={`${accentColorVariant[index % accentColorVariant.length].dotClass} h-2.5 w-2.5 rounded-full`}
-                            ></div>
-                            <p className="text-sm">{category.categoryName}</p>
-                          </div>
-                          <p className="text-sm">
-                            Rp
-                            {new Intl.NumberFormat("id-ID").format(
-                              Number(category.total),
-                            )}
-                          </p>
-                        </div>
+                      return (
                         <div
-                          className={`bg-card-secondary h-2 w-full rounded-full`}
+                          className="flex flex-col gap-1.5"
+                          key={category.categoryId}
                         >
+                          <div className="flex justify-between">
+                            <div className="flex items-center gap-2">
+                              <div
+                                className={`${accentColorVariant[index % accentColorVariant.length].dotClass} h-2.5 w-2.5 rounded-full`}
+                              ></div>
+                              <p className="text-sm">{category.categoryName}</p>
+                            </div>
+                            <p className="text-sm">
+                              Rp
+                              {new Intl.NumberFormat("id-ID").format(
+                                Number(category.total),
+                              )}
+                            </p>
+                          </div>
                           <div
-                            style={{ width: `${width}%` }}
-                            className={`${accentColorVariant[index % accentColorVariant.length].dotClass} h-2 rounded-full`}
-                          ></div>
+                            className={`bg-card-secondary h-2 w-full rounded-full`}
+                          >
+                            <div
+                              style={{ width: `${width}%` }}
+                              className={`${accentColorVariant[index % accentColorVariant.length].dotClass} h-2 rounded-full`}
+                            ></div>
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })
+                  )}
                 </CardContent>
               </Card>
             </div>

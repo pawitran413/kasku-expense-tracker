@@ -1,3 +1,4 @@
+import useProfile from "@/hooks/useProfile";
 import useSummary from "@/hooks/useSummary";
 import useTransaction from "@/hooks/useTransaction";
 import { useMemo } from "react";
@@ -15,6 +16,7 @@ const useDashboard = () => {
     "semua",
   );
   const { dataTransactions } = useTransaction();
+  const { dataProfile } = useProfile();
 
   const dataSummaryDashboard = [...dataSummary].sort(
     (a, b) => Number(b.total) - Number(a.total),
@@ -43,6 +45,7 @@ const useDashboard = () => {
     average,
     budgetPercentage,
     dataSummaryDashboard,
+    dataProfile,
     remainingBudget,
     todaySpent,
     totalThisMonthDashboard,
