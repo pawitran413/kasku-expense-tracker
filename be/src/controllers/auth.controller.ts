@@ -35,6 +35,8 @@ export default {
 
   login: async (req: Request, res: Response) => {
     const parsed = loginSchema.safeParse(req.body);
+    const DUMMY_HASH =
+      "$argon2id$v=19$m=65536,t=3,p=4$c29tZXNhbHR2YWx1ZTEyMw$RdescudvJCsgt3ub+b+dWRWJTmaaJObG";
     if (!parsed.success) {
       res.status(400).json({ error: "Input tidak valid" });
       return;
@@ -42,7 +44,9 @@ export default {
     const { email, password } = parsed.data;
 
     const user = await users.findUserByEmail(email);
-    const valid = user && (await argon2.verify(user.passwordHash, password));
+    const hashToVerify = user ? user.passwordHash : DUMMY_HASH;
+
+    const valid = await argon2.verify(hashToVerify, password);
     if (!user || !valid) {
       res.status(401).json({ error: "Email atau password salah" });
       return;
@@ -51,6 +55,7 @@ export default {
     const token = jwt.sign({}, JWT_SECRET, {
       subject: String(user.id),
       expiresIn: "1h",
+      algorithm: "HS256",
     });
     res.json({ token });
   },
