@@ -12,7 +12,6 @@ const useProfile = () => {
     queryKey: ["profile"],
     queryFn: async (): Promise<Profile> => {
       const res = await instance.get("/auth/me");
-      console.log(res.data);
       return res.data;
     },
     staleTime: 1000 * 60 * 5,

@@ -54,7 +54,6 @@ const useAddTransaction = () => {
   const { mutate, isPending } = useMutation({
     mutationFn: async (payload: createSchemaValues) => {
       const res = await instance.post("/transactions", payload);
-      console.log("mutateFn: ", res.data);
       return res.data;
     },
     onSuccess: () => {
