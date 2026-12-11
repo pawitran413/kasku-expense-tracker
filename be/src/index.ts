@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
-import { CORS_ORIGINS, PORT, TRUST_PROXY } from "./config.ts";
+import { CORS_ORIGINS, HOST, PORT, TRUST_PROXY } from "./config.ts";
 import { pool } from "./db.ts";
 import authRoutes from "./routes/auth.routes.ts";
 import categoryRoutes from "./routes/categories.routes.ts";
@@ -52,7 +52,7 @@ app.use((_req, res) => {
 
 app.use(errorHandler);
 
-const server = app.listen(PORT, () => {
+const server = app.listen(PORT, HOST, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
 
