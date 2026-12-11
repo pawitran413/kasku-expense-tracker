@@ -157,7 +157,7 @@ export default {
   remove: async (req: Request, res: Response) => {
     const id = idSchema.safeParse(req.params.id);
     if (!id.success) {
-      res.status(400).json({ error: "ID tidka valid" });
+      res.status(400).json({ error: "ID tidak valid" });
       return;
     }
     const deleted = await transactions.remove(req.userId, id.data);

@@ -10,7 +10,9 @@ export const requireAuth: RequestHandler = (req, res, next) => {
   }
 
   try {
-    const payload = jwt.verify(header.slice(7), JWT_SECRET);
+    const payload = jwt.verify(header.slice(7), JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
     if (typeof payload === "string" || !payload.sub) {
       throw new Error("Payload tidak sesuai");
     }

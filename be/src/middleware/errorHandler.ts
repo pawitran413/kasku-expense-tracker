@@ -38,6 +38,7 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
     res.status(status).json({
       error: CLIENT_ERROR_MESSAGES[err.type as string] ?? "Request tidak valid",
     });
+    return;
   }
 
   console.error(err);
