@@ -1,5 +1,9 @@
 import instance from "@/lib/axios/instance";
-import { useQuery } from "@tanstack/react-query";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { Dispatch, SetStateAction } from "react";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
 
 interface CategoryResponse {
   id: number;
@@ -7,6 +11,14 @@ interface CategoryResponse {
   type: string;
   createdAt: string;
 }
+
+const nameSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Nama kategori wajib diisi")
+    .max(50, "Nama kategori maksimal 50 karakter"),
+});
 
 export const accentColorVariant = [
   {
@@ -36,8 +48,9 @@ export const accentColorVariant = [
   },
 ];
 
-const useCategory = () => {
-  return useQuery({
+const useCategory = (setIsModalOpen: Dispatch<SetStateAction<boolean>>) => {
+  const queryClient = useQueryClient();
+  const { data: dataCategory } = useQuery({
     queryKey: ["category"],
     queryFn: async (): Promise<CategoryResponse[]> => {
       const res = await instance.get("/categories");
@@ -53,6 +66,40 @@ const useCategory = () => {
         };
       }),
   });
+
+  const {
+    control: controlCategory,
+    handleSubmit: handleSubmitCategory,
+    reset,
+  } = useForm({
+    resolver: zodResolver(nameSchema),
+    defaultValues: { name: "" },
+  });
+
+  const { mutate: mutateAddCategory, isPending: isPendingMutateCategory } =
+    useMutation({
+      mutationFn: async (payload: { name: string }) => {
+        const res = await instance.post("/categories", payload);
+        return res.data;
+      },
+      onSuccess: () => {
+        reset();
+        setIsModalOpen(false);
+        queryClient.invalidateQueries({ queryKey: ["category"] });
+      },
+    });
+
+  const onSubmitCategory = (payload: { name: string }) => {
+    mutateAddCategory(payload);
+  };
+
+  return {
+    controlCategory,
+    dataCategory,
+    handleSubmitCategory,
+    isPendingMutateCategory,
+    onSubmitCategory,
+  };
 };
 
 export default useCategory;
