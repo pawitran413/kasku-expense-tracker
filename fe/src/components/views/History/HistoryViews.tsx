@@ -18,6 +18,26 @@ import {
 } from "@/components/ui/table";
 import useTransaction from "@/hooks/useTransaction";
 import useSummary from "../../../hooks/useSummary";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { EllipsisVertical } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useState } from "react";
+import useDeleteTransaction from "./useDeleteTransaction";
 
 const HistoryViews = () => {
   const {
@@ -33,11 +53,14 @@ const HistoryViews = () => {
   } = useTransaction();
   const { dataSummary, totalThisMonth, totalTransactionPerCategory } =
     useSummary(year, month, filterCategory);
+  const [isOpenDeleteDialog, setIsOpenDeleteDialog] = useState(false);
+  const { isPendingDeleteTransaction, onDeleteTransaction } =
+    useDeleteTransaction(setIsOpenDeleteDialog);
 
   return (
     <AppShell>
       <Navbar />
-      <Card className="bg-shell w-full max-w-250 gap-6.5 rounded-none border-0 px-4.5 pt-5.5 pb-25 md:self-start md:rounded-[36px] md:px-9.5 md:py-8.5">
+      <Card className="bg-shell min-h-screen w-full max-w-250 gap-6.5 rounded-none border-0 px-4.5 pt-5.5 pb-25 md:self-start md:rounded-[36px] md:px-9.5 md:py-8.5">
         <CardHeader className="flex flex-col gap-6.5 px-0">
           <div className="m-0 flex w-full items-center justify-between p-0">
             <div className="flex items-center gap-3">
@@ -196,6 +219,79 @@ const HistoryViews = () => {
                       Rp
                       {new Intl.NumberFormat("id-ID").format(Number(t.amount))}
                     </TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger>
+                          <EllipsisVertical size={15} />
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                          <DropdownMenuGroup>
+                            <DropdownMenuItem>Edit</DropdownMenuItem>
+                            <DropdownMenuItem
+                              variant="destructive"
+                              onClick={() => setIsOpenDeleteDialog(true)}
+                            >
+                              Hapus
+                            </DropdownMenuItem>
+                          </DropdownMenuGroup>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                    <AlertDialog
+                      open={isOpenDeleteDialog}
+                      onOpenChange={setIsOpenDeleteDialog}
+                    >
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Yakin menghapus?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            <table className="w-full">
+                              <tbody>
+                                <tr>
+                                  <th>Tanggal:</th>
+                                  <td>
+                                    {new Intl.DateTimeFormat("id-ID", {
+                                      day: "numeric",
+                                      month: "short",
+                                      year: "numeric",
+                                    }).format(new Date(t.date))}
+                                  </td>
+                                </tr>
+                                <tr>
+                                  <th>Note:</th>
+                                  <td>{t.note}</td>
+                                </tr>
+                                <tr>
+                                  <th className="pr-5">Kategori:</th>
+                                  <td>{t.categoryName}</td>
+                                </tr>
+                                <tr>
+                                  <th>Jumlah:</th>
+                                  <td>
+                                    Rp
+                                    {new Intl.NumberFormat("id-ID").format(
+                                      Number(t.amount),
+                                    )}
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel className="border-muted/40 rounded-full border px-4 py-1">
+                            Batal
+                          </AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => onDeleteTransaction(t.id)}
+                            className="bg-text text-ink rounded-full px-4 py-1"
+                            disabled={isPendingDeleteTransaction}
+                          >
+                            {isPendingDeleteTransaction ? "..." : "Hapus"}
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </TableRow>
                 ))}
                 {dataTransactions.length === 0 && (
