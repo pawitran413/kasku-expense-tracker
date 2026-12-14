@@ -1,4 +1,4 @@
-import RegisterViews from "@/components/views/auth/Register/RegisterViews";
+import RegisterViews from "@/components/views/auth/register/RegisterViews";
 
 const RegisterPage = () => {
   return <RegisterViews />;

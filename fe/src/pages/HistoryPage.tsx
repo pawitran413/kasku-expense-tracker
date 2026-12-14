@@ -1,4 +1,4 @@
-import HistoryViews from "@/components/views/History/HistoryViews";
+import HistoryViews from "@/components/views/history/HistoryViews";
 
 const HistoryPage = () => {
   return <HistoryViews />;

@@ -90,7 +90,7 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "group/dropdown-menu-item focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-[variant=destructive]:text-accent-coral data-[variant=destructive]:focus:bg-accent-coral/10 data-[variant=destructive]:focus:text-accent-coral dark:data-[variant=destructive]:focus:bg-accent-coral/20 data-[variant=destructive]:*:[svg]:text-accent-coral relative flex cursor-default items-center gap-1.5 rounded-[10px] px-2 py-1 text-sm outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group/dropdown-menu-item focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-[variant=destructive]:text-accent-coral data-[variant=destructive]:focus:bg-accent-coral/10 data-[variant=destructive]:focus:text-accent-coral dark:data-[variant=destructive]:focus:bg-accent-coral/20 data-[variant=destructive]:*:[svg]:text-accent-coral relative flex cursor-pointer items-center gap-1.5 rounded-[10px] px-2 py-1 text-sm outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}

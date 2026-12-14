@@ -2,7 +2,7 @@ import instance from "@/lib/axios/instance";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
-interface Summary {
+export interface Summary {
   categoryId: number;
   categoryName: string;
   count: number;

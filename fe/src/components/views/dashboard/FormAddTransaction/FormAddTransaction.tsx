@@ -137,7 +137,7 @@ const FormAddTransaction = () => {
                       <FieldLabel
                         key={category.id}
                         htmlFor={category.name.toLowerCase()}
-                        className={`bg-card-secondary has-data-checked:text-ink gap-2 border-none ${category.activeClass}`}
+                        className={`bg-card-secondary has-data-checked:text-ink cursor-pointer gap-2 border-none ${category.activeClass}`}
                       >
                         <Field
                           orientation="horizontal"

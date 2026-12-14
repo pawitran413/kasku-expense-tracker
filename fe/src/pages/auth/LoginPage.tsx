@@ -1,4 +1,4 @@
-import LoginViews from "@/components/views/auth/Login/LoginViews";
+import LoginViews from "@/components/views/auth/login/LoginViews";
 
 const LoginPage = () => {
   return <LoginViews />;
