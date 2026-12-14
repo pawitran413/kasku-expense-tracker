@@ -36,8 +36,6 @@ const FormAddTransaction = () => {
   } = useCategory(setIsModalOpen);
   const { control, handleSubmit, isPending, onSubmit } = useAddTransaction();
 
-  console.log("isModalOpen", isModalOpen);
-
   return (
     <>
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
