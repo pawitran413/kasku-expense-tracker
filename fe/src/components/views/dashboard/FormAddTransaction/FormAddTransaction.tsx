@@ -16,7 +16,6 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import useAddTransaction from "./useAddTransaction";
 import { Controller } from "react-hook-form";
-import useCategory from "@/hooks/useCategory";
 import { useState } from "react";
 import {
   Dialog,
@@ -24,16 +23,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useCreateCategory, useGetCategories } from "@/hooks/useCategory";
 
 const FormAddTransaction = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const { data: dataCategory } = useGetCategories();
   const {
     controlCategory,
-    dataCategory,
     handleSubmitCategory,
-    isPendingMutateCategory,
+    isPendingMutateAddCategory,
     onSubmitCategory,
-  } = useCategory(setIsModalOpen);
+  } = useCreateCategory(() => setIsModalOpen(false));
   const { control, handleSubmit, isPending, onSubmit } = useAddTransaction();
 
   console.log("isModalOpen", isModalOpen);
@@ -72,9 +72,9 @@ const FormAddTransaction = () => {
             <Button
               type="submit"
               className="mt-5"
-              disabled={isPendingMutateCategory}
+              disabled={isPendingMutateAddCategory}
             >
-              {isPendingMutateCategory ? "Menyimpan..." : "Simpan kategori"}
+              {isPendingMutateAddCategory ? "Menyimpan..." : "Simpan kategori"}
             </Button>
           </form>
         </DialogContent>
