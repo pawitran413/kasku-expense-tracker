@@ -102,3 +102,24 @@ export const useCreateCategory = (onSuccessCallback?: () => void) => {
     onSubmitCategory,
   };
 };
+
+export const useDeleteCategory = (onSuccessCallback?: () => void) => {
+  const queryClient = useQueryClient();
+
+  const { mutate: mutateDeleteCategory, isPending: isPendingDeleteCategory } =
+    useMutation({
+      mutationFn: async (id: number) => {
+        const res = await instance.delete(`/categories/${id}`);
+        return res.data;
+      },
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["category"] });
+        onSuccessCallback?.();
+      },
+    });
+
+  return {
+    mutateDeleteCategory,
+    isPendingDeleteCategory,
+  };
+};

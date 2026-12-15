@@ -5,9 +5,10 @@ import useTransaction from "@/hooks/useTransaction";
 import useSummary from "../../../hooks/useSummary";
 import { useState } from "react";
 import useDeleteTransaction from "./hooks/useDeleteTransaction";
-import DeleteAlertDialog from "./components/DeleteAlertDialog";
+import DeleteTransactionDialog from "./components/DeleteTransactionDialog";
 import TransactionsTable from "./components/TransactionsTable";
 import HistoryControls from "./components/HistoryControls";
+import useProfile from "@/hooks/useProfile";
 
 export interface TransactionItem {
   id: number;
@@ -36,6 +37,7 @@ const HistoryViews = () => {
     useState<TransactionItem | null>(null);
   const { isPendingDeleteTransaction, onDeleteTransaction } =
     useDeleteTransaction(setIsOpenDeleteDialog);
+  const { dataProfile } = useProfile();
 
   return (
     <AppShell>
@@ -52,7 +54,7 @@ const HistoryViews = () => {
               <span className="text-muted">KasKu</span>
             </div>
             <div className="bg-accent-yellow text-ink flex h-8.5 w-8.5 items-center justify-center rounded-full">
-              A
+              {dataProfile?.name.slice(0, 1).toLocaleUpperCase() ?? ""}
             </div>
           </div>
           <div>
@@ -82,7 +84,7 @@ const HistoryViews = () => {
               setSelectedTransaction={setSelectedTransaction}
             />
 
-            <DeleteAlertDialog
+            <DeleteTransactionDialog
               isOpenDeleteDialog={isOpenDeleteDialog}
               isPendingDeleteTransaction={isPendingDeleteTransaction}
               onDeleteTransaction={onDeleteTransaction}

@@ -1,25 +1,42 @@
 import AppShell from "@/components/layouts/AppShell";
 import Navbar from "@/components/layouts/Navbar";
-import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldLabel } from "@/components/ui/field";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import useCategory from "@/hooks/useCategory";
-import useProfile from "@/hooks/useProfile";
 import { Pencil, Trash } from "lucide-react";
+import useSettings from "./useSettings";
 
 const SettingsView = () => {
-  const { dataCategory } = useCategory();
-  const { dataProfile } = useProfile();
+  const {
+    dataCategory,
+    dataProfile,
+    handleLogout,
+    handleDeleteCategory,
+    isPendingDeleteCategory,
+
+    isOpenDeleteCategoryDialog,
+    setIsOpenDeleteCategoryDialog,
+
+    selectedCategory,
+    setSelectedCategory,
+  } = useSettings();
+
+  console.log(dataCategory);
 
   return (
     <AppShell>
@@ -36,7 +53,7 @@ const SettingsView = () => {
               <span className="text-muted">KasKu</span>
             </div>
             <div className="bg-accent-yellow text-ink flex h-8.5 w-8.5 items-center justify-center rounded-full">
-              A
+              {dataProfile?.name.slice(0, 1).toLocaleUpperCase() ?? ""}
             </div>
           </div>
           <div>
@@ -52,6 +69,9 @@ const SettingsView = () => {
               <CardTitle>Kategori</CardTitle>
             </CardHeader>
             <CardContent className="divide-y divide-white/10 p-0">
+              {dataCategory?.length === 0 && (
+                <p className="text-muted">Belum ada kategori tersimpan</p>
+              )}
               {dataCategory?.map((category) => (
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -69,7 +89,16 @@ const SettingsView = () => {
                     <button className="bg-card-secondary flex h-11 w-11 cursor-pointer items-center justify-center rounded-full">
                       <Pencil size={18} />
                     </button>
-                    <button className="bg-card-secondary flex h-11 w-11 cursor-pointer items-center justify-center rounded-full">
+                    <button
+                      onClick={() => {
+                        setIsOpenDeleteCategoryDialog(true);
+                        setSelectedCategory({
+                          id: category.id,
+                          name: category.name,
+                        });
+                      }}
+                      className="bg-card-secondary flex h-11 w-11 cursor-pointer items-center justify-center rounded-full"
+                    >
                       <Trash size={18} className="text-accent-coral" />
                     </button>
                   </div>
@@ -119,7 +148,7 @@ const SettingsView = () => {
               <CardContent className="p-0">
                 <div className="flex items-center gap-3">
                   <div className="bg-accent-yellow text-ink flex h-8.5 w-8.5 items-center justify-center rounded-full">
-                    A
+                    {dataProfile?.name.slice(0, 1).toLocaleUpperCase() ?? ""}
                   </div>
                   <div>
                     <p className="text-[15px] font-medium">
@@ -130,7 +159,10 @@ const SettingsView = () => {
                     </p>
                   </div>
                 </div>
-                <button className="text-accent-coral mt-3 w-full cursor-pointer rounded-full border border-white/15 py-2.75 text-sm font-normal">
+                <button
+                  onClick={() => handleLogout()}
+                  className="text-accent-coral mt-3 w-full cursor-pointer rounded-full border border-white/15 py-2.75 text-sm font-normal"
+                >
                   Keluar
                 </button>
               </CardContent>
@@ -138,6 +170,32 @@ const SettingsView = () => {
           </section>
         </CardContent>
       </Card>
+
+      <AlertDialog
+        open={isOpenDeleteCategoryDialog}
+        onOpenChange={setIsOpenDeleteCategoryDialog}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Yakin menghapus?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Kategori{" "}
+              <span className="font-bold">{selectedCategory?.name}</span>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Batal</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (selectedCategory) handleDeleteCategory(selectedCategory.id);
+              }}
+              disabled={isPendingDeleteCategory}
+            >
+              {isPendingDeleteCategory ? "Menghapus..." : "Hapus"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AppShell>
   );
 };
