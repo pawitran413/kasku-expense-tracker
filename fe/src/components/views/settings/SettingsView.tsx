@@ -23,8 +23,10 @@ import useSettings from "./useSettings";
 
 const SettingsView = () => {
   const {
-    dataCategory,
+    categoryWithCount,
     dataProfile,
+    error,
+    setError,
     handleLogout,
     handleDeleteCategory,
     isPendingDeleteCategory,
@@ -35,8 +37,6 @@ const SettingsView = () => {
     selectedCategory,
     setSelectedCategory,
   } = useSettings();
-
-  console.log(dataCategory);
 
   return (
     <AppShell>
@@ -69,11 +69,14 @@ const SettingsView = () => {
               <CardTitle>Kategori</CardTitle>
             </CardHeader>
             <CardContent className="divide-y divide-white/10 p-0">
-              {dataCategory?.length === 0 && (
+              {categoryWithCount?.length === 0 && (
                 <p className="text-muted">Belum ada kategori tersimpan</p>
               )}
-              {dataCategory?.map((category) => (
-                <div className="flex items-center justify-between">
+              {categoryWithCount?.map((category) => (
+                <div
+                  className="flex items-center justify-between"
+                  key={category.id}
+                >
                   <div className="flex items-center gap-3">
                     <div
                       className={`h-3.5 w-3.5 rounded-full ${category.dotClass}`}
@@ -81,7 +84,9 @@ const SettingsView = () => {
                     <div>
                       <p className="text-[15px] font-medium">{category.name}</p>
                       <p className="text-muted text-[13px] font-normal">
-                        Belum dipakai
+                        {category.count > 0
+                          ? `${category.count} transaksi`
+                          : "Belum dipakai"}
                       </p>
                     </div>
                   </div>
@@ -180,11 +185,16 @@ const SettingsView = () => {
             <AlertDialogTitle>Yakin menghapus?</AlertDialogTitle>
             <AlertDialogDescription>
               Kategori{" "}
-              <span className="font-bold">{selectedCategory?.name}</span>
+              <span className="font-bold">{selectedCategory?.name}</span><br />
+              {error && (
+                <span className="text-accent-coral text-center text-sm">{error}</span>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Batal</AlertDialogCancel>
+            <AlertDialogCancel onClick={() => setError("")}>
+              Batal
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 if (selectedCategory) handleDeleteCategory(selectedCategory.id);

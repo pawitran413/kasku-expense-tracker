@@ -1,6 +1,7 @@
 import instance from "@/lib/axios/instance";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AxiosError } from "axios";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 
@@ -103,7 +104,13 @@ export const useCreateCategory = (onSuccessCallback?: () => void) => {
   };
 };
 
-export const useDeleteCategory = (onSuccessCallback?: () => void) => {
+export const useDeleteCategory = ({
+  onSuccessCallback,
+  onErrorCallback,
+}: {
+  onSuccessCallback?: () => void;
+  onErrorCallback?: (error: string | null) => void;
+}) => {
   const queryClient = useQueryClient();
 
   const { mutate: mutateDeleteCategory, isPending: isPendingDeleteCategory } =
@@ -115,6 +122,12 @@ export const useDeleteCategory = (onSuccessCallback?: () => void) => {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["category"] });
         onSuccessCallback?.();
+      },
+      onError: (error) => {
+        if (error instanceof AxiosError) {
+          const errMessage = error.response?.data.error;
+          onErrorCallback?.(errMessage);
+        }
       },
     });
 
