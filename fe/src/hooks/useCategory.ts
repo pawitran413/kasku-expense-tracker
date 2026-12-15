@@ -1,7 +1,6 @@
 import instance from "@/lib/axios/instance";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { Dispatch, SetStateAction } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 
@@ -48,9 +47,8 @@ export const accentColorVariant = [
   },
 ];
 
-const useCategory = (setIsModalOpen: Dispatch<SetStateAction<boolean>>) => {
-  const queryClient = useQueryClient();
-  const { data: dataCategory } = useQuery({
+export const useGetCategories = () => {
+  return useQuery({
     queryKey: ["category"],
     queryFn: async (): Promise<CategoryResponse[]> => {
       const res = await instance.get("/categories");
@@ -66,6 +64,10 @@ const useCategory = (setIsModalOpen: Dispatch<SetStateAction<boolean>>) => {
         };
       }),
   });
+};
+
+export const useCreateCategory = (onSuccessCallback?: () => void) => {
+  const queryClient = useQueryClient();
 
   const {
     control: controlCategory,
@@ -76,7 +78,7 @@ const useCategory = (setIsModalOpen: Dispatch<SetStateAction<boolean>>) => {
     defaultValues: { name: "" },
   });
 
-  const { mutate: mutateAddCategory, isPending: isPendingMutateCategory } =
+  const { mutate: mutateAddCategory, isPending: isPendingMutateAddCategory } =
     useMutation({
       mutationFn: async (payload: { name: string }) => {
         const res = await instance.post("/categories", payload);
@@ -84,8 +86,8 @@ const useCategory = (setIsModalOpen: Dispatch<SetStateAction<boolean>>) => {
       },
       onSuccess: () => {
         reset();
-        setIsModalOpen(false);
         queryClient.invalidateQueries({ queryKey: ["category"] });
+        onSuccessCallback?.();
       },
     });
 
@@ -95,11 +97,8 @@ const useCategory = (setIsModalOpen: Dispatch<SetStateAction<boolean>>) => {
 
   return {
     controlCategory,
-    dataCategory,
     handleSubmitCategory,
-    isPendingMutateCategory,
+    isPendingMutateAddCategory,
     onSubmitCategory,
   };
 };
-
-export default useCategory;
