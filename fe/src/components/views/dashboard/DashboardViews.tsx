@@ -2,7 +2,6 @@ import AppShell from "@/components/layouts/AppShell";
 import Navbar from "@/components/layouts/Navbar";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import FormAddTransaction from "./FormAddTransaction/FormAddTransaction";
-import { accentColorVariant } from "@/hooks/useCategory";
 import useDashboard from "./useDashboard";
 
 const DashboardViews = () => {
@@ -106,7 +105,7 @@ const DashboardViews = () => {
                       Belum ada transaksi bulan ini
                     </p>
                   ) : (
-                    dataSummaryDashboard?.map((category, index) => {
+                    dataSummaryDashboard?.map((category) => {
                       const width = Math.round(
                         (Number(category.total) /
                           Number(dataSummaryDashboard[0].total)) *
@@ -121,7 +120,7 @@ const DashboardViews = () => {
                           <div className="flex justify-between">
                             <div className="flex items-center gap-2">
                               <div
-                                className={`${accentColorVariant[index % accentColorVariant.length].dotClass} h-2.5 w-2.5 rounded-full`}
+                                className={`${category.categoryColor} h-2.5 w-2.5 rounded-full`}
                               ></div>
                               <p className="text-sm">{category.categoryName}</p>
                             </div>
@@ -137,7 +136,7 @@ const DashboardViews = () => {
                           >
                             <div
                               style={{ width: `${width}%` }}
-                              className={`${accentColorVariant[index % accentColorVariant.length].dotClass} h-2 rounded-full`}
+                              className={`${category.categoryColor} h-2 rounded-full`}
                             ></div>
                           </div>
                         </div>

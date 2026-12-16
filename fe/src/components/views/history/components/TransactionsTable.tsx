@@ -18,16 +18,20 @@ import type { Dispatch, SetStateAction } from "react";
 import type { TransactionItem } from "../HistoryViews";
 import type { Transaction } from "@/hooks/useTransaction";
 
+interface ColoredTransaction extends Transaction {
+  categoryColor: string;
+}
+
 interface PropTypes {
   dataTransactions: Transaction[];
-  filteredTransactions: Transaction[];
+  coloredTransaction: ColoredTransaction[];
   setIsOpenDeleteDialog: Dispatch<SetStateAction<boolean>>;
   setSelectedTransaction: Dispatch<SetStateAction<TransactionItem | null>>;
 }
 
 const TransactionsTable = ({
   dataTransactions,
-  filteredTransactions,
+  coloredTransaction,
   setIsOpenDeleteDialog,
   setSelectedTransaction,
 }: PropTypes) => {
@@ -42,7 +46,7 @@ const TransactionsTable = ({
         </TableRow>
       </TableHeader>
       <TableBody className="[&_td]:py-3.75 [&_tr]:hover:bg-transparent">
-        {filteredTransactions?.map((t) => (
+        {coloredTransaction?.map((t) => (
           <TableRow className="border-neutral-700" key={t.id}>
             <TableCell className="text-muted text-sm font-normal">
               {new Intl.DateTimeFormat("id-ID", {
@@ -54,7 +58,7 @@ const TransactionsTable = ({
               <p className="text-[15px] font-medium">{t.note}</p>
               <p className="text-muted flex items-center gap-1.5 text-xs font-normal">
                 <span
-                  className={`bg-accent-yellow h-2 w-2 rounded-full`}
+                  className={`${t.categoryColor} h-2 w-2 rounded-full`}
                 ></span>
                 {t.categoryName}
               </p>

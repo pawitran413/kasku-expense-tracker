@@ -27,12 +27,12 @@ export const accentColorVariant = [
       "has-data-checked:bg-accent-coral dark:has-data-checked:bg-accent-coral",
   },
   {
-    dotClass: "bg-accent-yellow",
-    activeClass: "dark:has-data-checked:bg-accent-yellow",
-  },
-  {
     dotClass: "bg-accent-green",
     activeClass: "dark:has-data-checked:bg-accent-green",
+  },
+  {
+    dotClass: "bg-accent-yellow",
+    activeClass: "dark:has-data-checked:bg-accent-yellow",
   },
   {
     dotClass: "bg-accent-lilac",
@@ -43,13 +43,29 @@ export const accentColorVariant = [
     activeClass: "dark:has-data-checked:bg-accent-pink",
   },
   {
-    dotClass: "bg-accent-grey",
-    activeClass: "dark:has-data-checked:bg-accent-grey",
+    dotClass: "bg-accent-clay",
+    activeClass: "dark:has-data-checked:bg-accent-clay",
+  },
+  {
+    dotClass: "bg-accent-teal",
+    activeClass: "dark:has-data-checked:bg-accent-teal",
+  },
+  {
+    dotClass: "bg-accent-amber",
+    activeClass: "dark:has-data-checked:bg-accent-amber",
+  },
+  {
+    dotClass: "bg-accent-magenta",
+    activeClass: "dark:has-data-checked:bg-accent-magenta",
+  },
+  {
+    dotClass: "bg-accent-sky",
+    activeClass: "dark:has-data-checked:bg-accent-sky",
   },
 ];
 
 export const useGetCategories = () => {
-  return useQuery({
+  const { data: dataCategory } = useQuery({
     queryKey: ["category"],
     queryFn: async (): Promise<CategoryResponse[]> => {
       const res = await instance.get("/categories");
@@ -65,6 +81,14 @@ export const useGetCategories = () => {
         };
       }),
   });
+
+  const colorCategory = dataCategory?.map((cat) => {
+    return { id: cat.id, color: cat.dotClass };
+  });
+  if (colorCategory)
+    localStorage.setItem("colorCategory", JSON.stringify(colorCategory));
+
+  return { dataCategory };
 };
 
 export const useCreateCategory = (onSuccessCallback?: () => void) => {

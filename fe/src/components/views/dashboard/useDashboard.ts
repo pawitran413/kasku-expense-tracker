@@ -18,9 +18,21 @@ const useDashboard = () => {
   const { dataTransactions } = useTransaction();
   const { dataProfile } = useProfile();
 
-  const dataSummaryDashboard = [...dataSummary].sort(
-    (a, b) => Number(b.total) - Number(a.total),
-  );
+  const savedColorCategory = localStorage.getItem("colorCategory");
+  const parsedColorCategory: { id: number; color: string }[] =
+    savedColorCategory ? JSON.parse(savedColorCategory) : [];
+
+  const dataSummaryDashboard = dataSummary
+    .map((summary) => {
+      const matchedCategory = parsedColorCategory.find(
+        (cat) => cat.id === summary.categoryId,
+      );
+      return {
+        ...summary,
+        categoryColor: matchedCategory?.color ?? "bg-gray-400",
+      };
+    })
+    .sort((a, b) => Number(b.total) - Number(a.total));
 
   const todaySpent = useMemo(() => {
     if (!dataTransactions) return 0;

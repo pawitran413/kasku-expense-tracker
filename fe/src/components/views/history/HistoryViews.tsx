@@ -22,7 +22,7 @@ const HistoryViews = () => {
   const {
     dataTransactions,
     filterCategory,
-    filteredTransactions,
+    coloredTransaction,
     from,
     month,
     setFilterCategory,
@@ -79,7 +79,7 @@ const HistoryViews = () => {
           <section className="bg-card rounded-[24px] px-3.5 py-2.5">
             <TransactionsTable
               dataTransactions={dataTransactions}
-              filteredTransactions={filteredTransactions}
+              coloredTransaction={coloredTransaction}
               setIsOpenDeleteDialog={setIsOpenDeleteDialog}
               setSelectedTransaction={setSelectedTransaction}
             />

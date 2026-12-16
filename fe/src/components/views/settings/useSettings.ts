@@ -21,7 +21,7 @@ const useSettings = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const { data: dataCategory } = useGetCategories();
+  const { dataCategory } = useGetCategories();
   const { dataProfile } = useProfile();
   const { mutateDeleteCategory, isPendingDeleteCategory } = useDeleteCategory({
     onSuccessCallback: () => setIsOpenDeleteCategoryDialog(false),
@@ -54,6 +54,7 @@ const useSettings = () => {
 
   const handleLogout = () => {
     localStorage.removeItem("token");
+    localStorage.removeItem("colorCategory");
     queryClient.clear();
     navigate("/auth/login", { replace: true });
   };

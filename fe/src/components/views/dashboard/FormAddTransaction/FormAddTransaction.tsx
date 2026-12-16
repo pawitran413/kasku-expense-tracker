@@ -27,7 +27,7 @@ import { useCreateCategory, useGetCategories } from "@/hooks/useCategory";
 
 const FormAddTransaction = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const { data: dataCategory } = useGetCategories();
+  const { dataCategory } = useGetCategories();
   const {
     controlCategory,
     handleSubmitCategory,
