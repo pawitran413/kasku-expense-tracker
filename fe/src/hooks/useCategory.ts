@@ -12,6 +12,11 @@ interface CategoryResponse {
   createdAt: string;
 }
 
+interface UpdateCategory {
+  id: number;
+  name: string;
+}
+
 const nameSchema = z.object({
   name: z
     .string()
@@ -43,10 +48,6 @@ export const accentColorVariant = [
     activeClass: "dark:has-data-checked:bg-accent-pink",
   },
   {
-    dotClass: "bg-accent-clay",
-    activeClass: "dark:has-data-checked:bg-accent-clay",
-  },
-  {
     dotClass: "bg-accent-teal",
     activeClass: "dark:has-data-checked:bg-accent-teal",
   },
@@ -62,6 +63,10 @@ export const accentColorVariant = [
     dotClass: "bg-accent-sky",
     activeClass: "dark:has-data-checked:bg-accent-sky",
   },
+  {
+    dotClass: "bg-accent-clay",
+    activeClass: "dark:has-data-checked:bg-accent-clay",
+  },
 ];
 
 export const useGetCategories = () => {
@@ -73,13 +78,15 @@ export const useGetCategories = () => {
     },
     staleTime: 1000 * 60 * 5,
     select: (categories) =>
-      categories.map((item, index) => {
-        const variant = accentColorVariant[index % accentColorVariant.length];
-        return {
-          ...item,
-          ...variant,
-        };
-      }),
+      categories
+        .sort((a, b) => a.id - b.id)
+        .map((item, index) => {
+          const variant = accentColorVariant[index % accentColorVariant.length];
+          return {
+            ...item,
+            ...variant,
+          };
+        }),
   });
 
   const colorCategory = dataCategory?.map((cat) => {
@@ -125,6 +132,58 @@ export const useCreateCategory = (onSuccessCallback?: () => void) => {
     handleSubmitCategory,
     isPendingMutateAddCategory,
     onSubmitCategory,
+  };
+};
+
+export const useUpdateCategory = ({
+  initialData,
+  onSuccessCallback,
+}: {
+  initialData: UpdateCategory | null;
+  onSuccessCallback?: () => void;
+}) => {
+  const queryClient = useQueryClient();
+
+  const {
+    control: controlUpdateCategory,
+    handleSubmit: handleUpdateCategory,
+    reset,
+    formState: { isDirty },
+  } = useForm({
+    resolver: zodResolver(nameSchema),
+    values: { name: initialData?.name ?? "" },
+  });
+
+  const { mutate: mutateUpdateCategory, isPending: isPendingUpdateCategory } =
+    useMutation({
+      mutationFn: async (payload: { id: number; name: string }) => {
+        if (payload) {
+          const res = await instance.patch(`/categories/${payload.id}`, {
+            name: payload.name,
+          });
+          return res.data;
+        }
+      },
+      onSuccess: () => {
+        reset();
+        onSuccessCallback?.();
+        queryClient.invalidateQueries({ queryKey: ["category"] });
+      },
+    });
+
+  const onUpdateCategory = (payload: { name: string }) => {
+    if (!initialData) return;
+
+    mutateUpdateCategory({ id: initialData?.id, name: payload.name });
+  };
+
+  return {
+    controlUpdateCategory,
+    handleUpdateCategory,
+    isDirty,
+    isPendingUpdateCategory,
+    onUpdateCategory,
+    reset,
   };
 };
 

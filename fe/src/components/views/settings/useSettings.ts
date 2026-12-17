@@ -1,19 +1,23 @@
-import { useDeleteCategory, useGetCategories } from "@/hooks/useCategory";
+import {
+  useDeleteCategory,
+  useGetCategories,
+  useUpdateCategory,
+} from "@/hooks/useCategory";
 import useProfile from "@/hooks/useProfile";
-import type { Summary } from "@/hooks/useSummary";
-import instance from "@/lib/axios/instance";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useGetAllSummary } from "@/hooks/useSummary";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
-interface SelectedCategory {
+export interface SelectedCategory {
   id: number;
   name: string;
 }
 
 const useSettings = () => {
-  const [isOpenDeleteCategoryDialog, setIsOpenDeleteCategoryDialog] =
+  const [openDeleteCategoryDialog, setOpenDeleteCategoryDialog] =
     useState(false);
+  const [isUpdateOpen, setIsUpdateOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] =
     useState<SelectedCategory | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -21,42 +25,50 @@ const useSettings = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
+  const { dataAllSummary: dataSummary } = useGetAllSummary();
   const { dataCategory } = useGetCategories();
   const { dataProfile } = useProfile();
   const { mutateDeleteCategory, isPendingDeleteCategory } = useDeleteCategory({
-    onSuccessCallback: () => setIsOpenDeleteCategoryDialog(false),
+    onSuccessCallback: () => setOpenDeleteCategoryDialog(false),
     onErrorCallback: (error: string | null) => setError(error),
   });
-
-  const { data: dataSummary } = useQuery({
-    queryKey: ["transactions", "summary"],
-    queryFn: async (): Promise<Summary[]> => {
-      const res = await instance.get("/transactions/summary");
-      return res.data;
-    },
-    staleTime: 1000 * 60 * 5,
+  const { reset } = useUpdateCategory({
+    initialData: selectedCategory,
+    onSuccessCallback: () => setIsUpdateOpen(false),
   });
 
-  const categoryWithCount = dataCategory?.map((category) => {
-    const matchedSummary = dataSummary?.find(
-      (summary) => summary.categoryId === category.id,
-    );
+  const categoryWithCount = dataCategory
+    ?.map((category) => {
+      const matchedSummary = dataSummary?.find(
+        (summary) => summary.categoryId === category.id,
+      );
 
-    return {
-      ...category,
-      count: matchedSummary ? matchedSummary.count : 0,
-    };
-  });
+      return {
+        ...category,
+        count: matchedSummary ? matchedSummary.count : 0,
+      };
+    })
+    .sort((a, b) => b.count - a.count);
 
   const handleDeleteCategory = (id: number) => {
     mutateDeleteCategory(id);
   };
+
+  // const onUpdateCategory = () => {};
 
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("colorCategory");
     queryClient.clear();
     navigate("/auth/login", { replace: true });
+  };
+
+  const handleOpenChange = (isOpen: boolean) => {
+    setIsUpdateOpen(isOpen);
+    if (!isOpen) {
+      setSelectedCategory(null);
+      reset();
+    }
   };
 
   return {
@@ -69,8 +81,12 @@ const useSettings = () => {
     isPendingDeleteCategory,
     handleDeleteCategory,
 
-    isOpenDeleteCategoryDialog,
-    setIsOpenDeleteCategoryDialog,
+    openDeleteCategoryDialog,
+    setOpenDeleteCategoryDialog,
+
+    isUpdateOpen,
+    setIsUpdateOpen,
+    handleOpenChange,
 
     selectedCategory,
     setSelectedCategory,
