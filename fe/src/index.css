@@ -4,7 +4,6 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/outfit";
 
-
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -16,6 +15,12 @@
   --color-accent-lilac: #b9aaf2;
   --color-accent-pink: #f08fb4;
   --color-accent-grey: #8b8b86;
+
+  --color-accent-sky: #5fbcf4;
+  --color-accent-teal: #47b3a5;
+  --color-accent-amber: #ccae4e;
+  --color-accent-magenta: #c97adb;
+  --color-accent-clay: #c79071;
 
   --color-ink: #1b1b1b;
   --color-tabs: #111111;

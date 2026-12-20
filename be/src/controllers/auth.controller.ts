@@ -4,12 +4,30 @@ import { z } from "zod";
 import type { Request, Response } from "express";
 import * as users from "../repositories/users.repository.ts";
 import { JWT_SECRET } from "../config.ts";
+import { sendInvalid } from "../schemas.ts";
 
 const registerSchema = z.object({
   name: z.string().trim().min(1).max(100),
   email: z.string().trim().toLowerCase().pipe(z.email()),
   password: z.string().min(8).max(128),
 });
+
+const updateSchema = z
+  .object({
+    monthlyBudget: z
+      .union([z.string(), z.number()])
+      .transform(String)
+      .pipe(
+        z
+          .string()
+          .regex(
+            /^\d{1,12}(\.\d{1,2})?$/,
+            "Nominal tidak valid (maksimal 2 desimal)",
+          ),
+      )
+      .nullable(),
+  })
+  .strict();
 
 const loginSchema = z.object({
   email: registerSchema.shape.email,
@@ -58,6 +76,25 @@ export default {
       algorithm: "HS256",
     });
     res.json({ token });
+  },
+
+  updateMonthlyBudget: async (req: Request, res: Response) => {
+    const parsed = updateSchema.safeParse(req.body);
+    if (!parsed.success) {
+      sendInvalid(res, parsed.error);
+      return;
+    }
+
+    const updated = await users.updateMonthlyBudget(
+      req.userId,
+      parsed.data.monthlyBudget,
+    );
+    if (!updated) {
+      res.status(404).json({ error: "User tidak ditemukan" });
+      return;
+    }
+
+    res.json(updated);
   },
 
   me: async (req: Request, res: Response) => {

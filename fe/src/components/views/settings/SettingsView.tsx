@@ -1,0 +1,117 @@
+import AppShell from "@/components/layouts/AppShell";
+import Navbar from "@/components/layouts/Navbar";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import useSettings from "./useSettings";
+import UpdateCategoryDialog from "./components/UpdateCategoryDialog";
+import DeleteCategoryDialog from "./components/DeleteCategoryDialog";
+import ManageCategoryCard from "./components/ManageCategoryCard";
+import MonthlyBudgetCard from "./components/MonthlyBudgetCard";
+
+const SettingsView = () => {
+  const {
+    categoryWithCount,
+    dataProfile,
+    error,
+    setError,
+    handleLogout,
+    handleDeleteCategory,
+    isPendingDeleteCategory,
+
+    openDeleteCategoryDialog,
+    setOpenDeleteCategoryDialog,
+
+    handleOpenChange,
+    isUpdateOpen,
+    setIsUpdateOpen,
+
+    selectedCategory,
+    setSelectedCategory,
+  } = useSettings();
+
+  return (
+    <AppShell>
+      <Navbar />
+      <Card className="bg-shell min-h-screen w-full max-w-250 gap-6.5 rounded-none border-0 px-4.5 pt-5.5 pb-25 md:self-start md:rounded-[36px] md:px-9.5 md:py-8.5 lg:min-h-fit">
+        <CardHeader className="flex flex-col gap-6.5 px-0">
+          <div className="m-0 flex w-full items-center justify-between p-0">
+            <div className="flex items-center gap-3">
+              <div className="bg-accent-green flex h-6 w-6 items-center justify-center rounded-full">
+                <div className="bg-shell flex h-5 w-5 items-center justify-center rounded-full">
+                  <div className="bg-accent-green h-2 w-2 rounded-full"></div>
+                </div>
+              </div>
+              <span className="text-muted">KasKu</span>
+            </div>
+            <div className="bg-accent-yellow text-ink flex h-8.5 w-8.5 items-center justify-center rounded-full">
+              {dataProfile?.name.slice(0, 1).toLocaleUpperCase() ?? ""}
+            </div>
+          </div>
+          <div>
+            <p className="text-muted text-base leading-[17.6px]">Pengaturan</p>
+            <h1 className="mt-1 text-4xl font-medium tracking-[-0.8px] md:text-[40px]">
+              Kelola KasKu
+            </h1>
+          </div>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4.5 px-0 lg:flex-row">
+          <ManageCategoryCard
+            categoryWithCount={categoryWithCount}
+            setOpenUpdateCategoryDialog={setIsUpdateOpen}
+            setIsOpenDeleteCategoryDialog={setOpenDeleteCategoryDialog}
+            setSelectedCategory={setSelectedCategory}
+          />
+
+          <section className="flex flex-1 flex-col gap-4.5">
+            <MonthlyBudgetCard dataProfile={dataProfile} />
+
+            <Card className="flex flex-col gap-2.5 rounded-[24px] p-5.5 lg:col-span-5">
+              <CardHeader className="p-0">
+                <CardTitle>Akun</CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="flex items-center gap-3">
+                  <div className="bg-accent-yellow text-ink flex h-8.5 w-8.5 items-center justify-center rounded-full">
+                    {dataProfile?.name.slice(0, 1).toLocaleUpperCase() ?? ""}
+                  </div>
+                  <div>
+                    <p className="text-[15px] font-medium">
+                      {dataProfile?.name}
+                    </p>
+                    <p className="text-muted text-[13px] font-normal">
+                      {dataProfile?.email}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => handleLogout()}
+                  className="text-accent-coral mt-3 w-full cursor-pointer rounded-full border border-white/15 py-2.75 text-sm font-normal"
+                >
+                  Keluar
+                </button>
+              </CardContent>
+            </Card>
+          </section>
+        </CardContent>
+      </Card>
+
+      <UpdateCategoryDialog
+        isUpdateOpen={isUpdateOpen}
+        handleOpenChange={handleOpenChange}
+        selectedCategory={selectedCategory}
+        setIsUpdateOpen={setIsUpdateOpen}
+      />
+
+      <DeleteCategoryDialog
+        openDeleteCategoryDialog={openDeleteCategoryDialog}
+        setIsOpenDeleteCategoryDialog={setOpenDeleteCategoryDialog}
+        selectedCategory={selectedCategory}
+        error={error}
+        setError={setError}
+        handleDeleteCategory={handleDeleteCategory}
+        isPendingDeleteCategory={isPendingDeleteCategory}
+      />
+    </AppShell>
+  );
+};
+
+export default SettingsView;

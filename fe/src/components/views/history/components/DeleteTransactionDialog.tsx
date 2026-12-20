@@ -19,7 +19,7 @@ interface PropTypes {
   setIsOpenDeleteDialog: Dispatch<SetStateAction<boolean>>;
 }
 
-const DeleteAlertDialog = ({
+const DeleteTransactionDialog = ({
   isOpenDeleteDialog,
   isPendingDeleteTransaction,
   onDeleteTransaction,
@@ -68,15 +68,12 @@ const DeleteAlertDialog = ({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className="border-muted/40 cursor-pointer rounded-full border px-4 py-1">
-            Batal
-          </AlertDialogCancel>
+          <AlertDialogCancel>Batal</AlertDialogCancel>
           <AlertDialogAction
             onClick={() => {
               if (selectedTransaction)
                 onDeleteTransaction(selectedTransaction.id);
             }}
-            className="bg-text text-ink cursor-pointer rounded-full px-4 py-1"
             disabled={isPendingDeleteTransaction}
           >
             {isPendingDeleteTransaction ? "..." : "Hapus"}
@@ -87,4 +84,4 @@ const DeleteAlertDialog = ({
   );
 };
 
-export default DeleteAlertDialog;
+export default DeleteTransactionDialog;

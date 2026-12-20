@@ -45,4 +45,17 @@ const useSummary = (year: number, month: number, filterCategory: string) => {
   return { dataSummary, totalThisMonth, totalTransactionPerCategory };
 };
 
+export const useGetAllSummary = () => {
+  const { data: dataAllSummary } = useQuery({
+    queryKey: ["transactions", "summary"],
+    queryFn: async (): Promise<Summary[]> => {
+      const res = await instance.get("/transactions/summary");
+      return res.data;
+    },
+    staleTime: 1000 * 60 * 5,
+  });
+
+  return { dataAllSummary };
+};
+
 export default useSummary;

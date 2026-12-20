@@ -17,68 +17,18 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import useAddTransaction from "./useAddTransaction";
 import { Controller } from "react-hook-form";
 import { useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { useCreateCategory, useGetCategories } from "@/hooks/useCategory";
+import { useGetCategories } from "@/hooks/useCategory";
+import AddCategoryDialog from "@/components/shared/AddCategoryDialog";
 
 const FormAddTransaction = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const { data: dataCategory } = useGetCategories();
-  const {
-    controlCategory,
-    handleSubmitCategory,
-    isPendingMutateAddCategory,
-    onSubmitCategory,
-  } = useCreateCategory(() => setIsModalOpen(false));
-  const { control, handleSubmit, isPending, onSubmit } = useAddTransaction();
+  const { dataCategory } = useGetCategories();
 
-  console.log("isModalOpen", isModalOpen);
+  const { control, handleSubmit, isPending, onSubmit } = useAddTransaction();
 
   return (
     <>
-      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Tambah kategori baru</DialogTitle>
-          </DialogHeader>
-          <form
-            className="flex flex-col"
-            onSubmit={handleSubmitCategory(onSubmitCategory)}
-          >
-            <Controller
-              name="name"
-              control={controlCategory}
-              render={({ field, fieldState }) => (
-                <Field className="flex flex-col gap-1.5">
-                  <FieldLabel htmlFor="category">Nama kategori</FieldLabel>
-                  <Input
-                    {...field}
-                    id="category"
-                    placeholder="Masukkan nama kategori"
-                    className="h-12.5"
-                    aria-invalid={fieldState.invalid}
-                  />
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
-
-            <Button
-              type="submit"
-              className="mt-5"
-              disabled={isPendingMutateAddCategory}
-            >
-              {isPendingMutateAddCategory ? "Menyimpan..." : "Simpan kategori"}
-            </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <AddCategoryDialog open={isModalOpen} onOpenChange={setIsModalOpen} />
 
       <Card className="flex flex-col gap-2.5 rounded-[24px] p-5.5 lg:col-span-5">
         <CardHeader className="p-0">
