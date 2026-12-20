@@ -8,7 +8,7 @@ import useDeleteTransaction from "./hooks/useDeleteTransaction";
 import DeleteTransactionDialog from "./components/DeleteTransactionDialog";
 import TransactionsTable from "./components/TransactionsTable";
 import HistoryControls from "./components/HistoryControls";
-import useProfile from "@/hooks/useProfile";
+import { useProfile } from "@/hooks/useProfile";
 
 export interface TransactionItem {
   id: number;

@@ -1,4 +1,4 @@
-import useProfile from "@/hooks/useProfile";
+import { useProfile } from "@/hooks/useProfile";
 import useSummary from "@/hooks/useSummary";
 import useTransaction from "@/hooks/useTransaction";
 import { useMemo } from "react";

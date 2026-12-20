@@ -1,17 +1,11 @@
 import AppShell from "@/components/layouts/AppShell";
 import Navbar from "@/components/layouts/Navbar";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, FieldLabel } from "@/components/ui/field";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group";
 import useSettings from "./useSettings";
 import UpdateCategoryDialog from "./components/UpdateCategoryDialog";
 import DeleteCategoryDialog from "./components/DeleteCategoryDialog";
 import ManageCategoryCard from "./components/ManageCategoryCard";
+import MonthlyBudgetCard from "./components/MonthlyBudgetCard";
 
 const SettingsView = () => {
   const {
@@ -68,38 +62,7 @@ const SettingsView = () => {
           />
 
           <section className="flex flex-1 flex-col gap-4.5">
-            <Card className="flex flex-col gap-2.5 rounded-[24px] p-5.5 lg:col-span-5">
-              <CardHeader className="p-0">
-                <CardTitle>Anggaran bulanan</CardTitle>
-              </CardHeader>
-              <CardContent className="p-0">
-                <form className="flex flex-col gap-5">
-                  <Field className="flex flex-col gap-1.5">
-                    <FieldLabel htmlFor="note">
-                      Batas pengeluaran per bulan
-                    </FieldLabel>
-                    <InputGroup className="h-12.5 px-2.5">
-                      <InputGroupInput
-                        placeholder="0"
-                        className="[appearance:textfield] text-[24px] font-medium placeholder:text-[24px] placeholder:font-medium [&::-webkit-inner-spin-button]:appearance-none"
-                        type="number"
-                        inputMode="numeric"
-                        min={0}
-                        step={100}
-                        id="amount"
-                        onWheel={(e) => e.currentTarget.blur()}
-                        autoComplete="off"
-                      />
-                      <InputGroupAddon className="text-muted text-lg">
-                        Rp
-                      </InputGroupAddon>
-                    </InputGroup>
-                  </Field>
-
-                  <Button type="submit">Simpan anggaran</Button>
-                </form>
-              </CardContent>
-            </Card>
+            <MonthlyBudgetCard dataProfile={dataProfile} />
 
             <Card className="flex flex-col gap-2.5 rounded-[24px] p-5.5 lg:col-span-5">
               <CardHeader className="p-0">

@@ -3,7 +3,7 @@ import {
   useGetCategories,
   useUpdateCategory,
 } from "@/hooks/useCategory";
-import useProfile from "@/hooks/useProfile";
+import { useProfile } from "@/hooks/useProfile";
 import { useGetAllSummary } from "@/hooks/useSummary";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
