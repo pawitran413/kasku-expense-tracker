@@ -61,6 +61,21 @@ Hiburan
 **Grey**`#8b8b86`\
 Lainnya
 
+**Sky**`#5fbcf4`\
+Kesehatan
+
+**Teal**`#47b3a5`\
+Pendidikan
+
+**Amber**`#ccae4e`\
+Perjalanan
+
+**Magenta**`#c97adb`\
+Langganan
+
+**Clay**`#c79071`\
+Hadiah & donasi
+
 ## Tipografi
 
 Satu keluarga huruf: **Outfit** (300–600), cadangan system-ui. Judul rapat, isi longgar.

@@ -2,7 +2,7 @@ import instance from "@/lib/axios/instance";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
-interface Transaction {
+export interface Transaction {
   id: number;
   amount: string;
   categoryId: number;
@@ -57,12 +57,30 @@ const useTransaction = () => {
     [dataTransactions, filterCategory],
   );
 
+  const savedColorCategory = localStorage.getItem("colorCategory");
+
+  const coloredTransaction = useMemo(() => {
+    const parsedColorCategory: { id: number; color: string }[] =
+      savedColorCategory ? JSON.parse(savedColorCategory) : [];
+
+    return filteredTransactions.map((transaction) => {
+      const matchedCategory = parsedColorCategory.find(
+        (category) => category.id === transaction.categoryId,
+      );
+
+      return {
+        ...transaction,
+        categoryColor: matchedCategory?.color ?? "bg-gray-400",
+      };
+    });
+  }, [filteredTransactions, savedColorCategory]);
+
   const totalTransaction = data?.total;
 
   return {
     dataTransactions,
     filterCategory,
-    filteredTransactions,
+    coloredTransaction,
     from,
     month,
     setFilterCategory,

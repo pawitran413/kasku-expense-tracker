@@ -17,5 +17,6 @@ const router = Router();
 router.post("/register", authLimiter, controller.register);
 router.post("/login", authLimiter, controller.login);
 router.get("/me", requireAuth, controller.me);
+router.patch("/me", requireAuth, controller.updateMonthlyBudget);
 
 export default router;

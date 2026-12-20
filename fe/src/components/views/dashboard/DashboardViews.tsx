@@ -2,8 +2,8 @@ import AppShell from "@/components/layouts/AppShell";
 import Navbar from "@/components/layouts/Navbar";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import FormAddTransaction from "./FormAddTransaction/FormAddTransaction";
-import { accentColorVariant } from "@/hooks/useCategory";
 import useDashboard from "./useDashboard";
+import { Link } from "react-router";
 
 const DashboardViews = () => {
   const {
@@ -11,6 +11,7 @@ const DashboardViews = () => {
     budgetPercentage,
     dataProfile,
     dataSummaryDashboard,
+    hasBudget,
     remainingBudget,
     todaySpent,
     totalThisMonthDashboard,
@@ -59,16 +60,38 @@ const DashboardViews = () => {
                       totalThisMonthDashboard,
                     )}
                   </p>
-                  <div className="bg-ink/16 h-2.5 max-w-75 rounded-full">
-                    <div
-                      style={{ width: `${budgetPercentage}%` }}
-                      className="bg-ink h-2.5 rounded-full"
-                    ></div>
-                  </div>
-                  <div className="mt-2 flex w-full max-w-75 justify-between">
-                    <p className="text-xs text-[#2f4a36]">{`${budgetPercentage}% dari anggaran`}</p>
-                    <p className="text-xs text-[#2f4a36]">{`Sisa Rp${new Intl.NumberFormat("id-ID").format(remainingBudget)}`}</p>
-                  </div>
+                  {hasBudget ? (
+                    <>
+                      <div className="bg-ink/16 h-2.5 max-w-75 overflow-hidden rounded-full">
+                        <div
+                          style={{
+                            width: `${Math.min(budgetPercentage, 100)}%`,
+                          }}
+                          className="bg-ink h-2.5 rounded-full transition-all"
+                        />
+                      </div>
+                      <div className="mt-2 flex w-full max-w-75 justify-between">
+                        <p className="text-xs text-[#2f4a36]">{`${budgetPercentage}% dari anggaran`}</p>
+                        <p className="text-xs text-[#2f4a36]">
+                          {remainingBudget >= 0
+                            ? `Sisa Rp${new Intl.NumberFormat("id-ID").format(remainingBudget)}`
+                            : `Melebihi Rp${new Intl.NumberFormat("id-ID").format(Math.abs(remainingBudget))}`}
+                        </p>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="bg-ink/8 mt-2 flex max-w-75 items-center justify-between gap-2 rounded-xl px-3.5 py-2.5">
+                      <p className="text-xs text-[#2f4a36]">
+                        Anggaran bulanan belum diatur
+                      </p>
+                      <Link
+                        to="/settings"
+                        className="text-ink shrink-0 text-xs font-semibold underline underline-offset-2 hover:opacity-80"
+                      >
+                        Atur sekarang
+                      </Link>
+                    </div>
+                  )}
                 </CardContent>
                 <img
                   src="decor.svg"
@@ -106,7 +129,7 @@ const DashboardViews = () => {
                       Belum ada transaksi bulan ini
                     </p>
                   ) : (
-                    dataSummaryDashboard?.map((category, index) => {
+                    dataSummaryDashboard?.map((category) => {
                       const width = Math.round(
                         (Number(category.total) /
                           Number(dataSummaryDashboard[0].total)) *
@@ -121,7 +144,7 @@ const DashboardViews = () => {
                           <div className="flex justify-between">
                             <div className="flex items-center gap-2">
                               <div
-                                className={`${accentColorVariant[index % accentColorVariant.length].dotClass} h-2.5 w-2.5 rounded-full`}
+                                className={`${category.categoryColor} h-2.5 w-2.5 rounded-full`}
                               ></div>
                               <p className="text-sm">{category.categoryName}</p>
                             </div>
@@ -137,7 +160,7 @@ const DashboardViews = () => {
                           >
                             <div
                               style={{ width: `${width}%` }}
-                              className={`${accentColorVariant[index % accentColorVariant.length].dotClass} h-2 rounded-full`}
+                              className={`${category.categoryColor} h-2 rounded-full`}
                             ></div>
                           </div>
                         </div>

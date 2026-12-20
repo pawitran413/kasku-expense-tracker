@@ -2,7 +2,7 @@ import instance from "@/lib/axios/instance";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
-interface Summary {
+export interface Summary {
   categoryId: number;
   categoryName: string;
   count: number;
@@ -43,6 +43,19 @@ const useSummary = (year: number, month: number, filterCategory: string) => {
   const totalTransactionPerCategory = activeSummary[0]?.count ?? 0;
 
   return { dataSummary, totalThisMonth, totalTransactionPerCategory };
+};
+
+export const useGetAllSummary = () => {
+  const { data: dataAllSummary } = useQuery({
+    queryKey: ["transactions", "summary"],
+    queryFn: async (): Promise<Summary[]> => {
+      const res = await instance.get("/transactions/summary");
+      return res.data;
+    },
+    staleTime: 1000 * 60 * 5,
+  });
+
+  return { dataAllSummary };
 };
 
 export default useSummary;

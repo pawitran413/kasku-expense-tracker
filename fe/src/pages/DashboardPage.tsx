@@ -1,4 +1,4 @@
-import DashboardViews from "@/components/views/Dashboard/DashboardViews";
+import DashboardViews from "@/components/views/dashboard/DashboardViews";
 
 const DashboardPage = () => {
   return <DashboardViews />;
