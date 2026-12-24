@@ -15,8 +15,8 @@ import {
 } from "@/components/ui/table";
 import { EllipsisVertical } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
-import type { TransactionItem } from "../HistoryViews";
-import type { Transaction } from "@/hooks/useTransaction";
+import { type Transaction } from "@/hooks/useTransaction";
+import type { TransactionItem } from "../useHistoryViews";
 
 interface ColoredTransaction extends Transaction {
   categoryColor: string;
@@ -26,6 +26,7 @@ interface PropTypes {
   dataTransactions: Transaction[];
   coloredTransaction: ColoredTransaction[];
   setIsOpenDeleteDialog: Dispatch<SetStateAction<boolean>>;
+  setIsOpenUpdateDialog: Dispatch<SetStateAction<boolean>>;
   setSelectedTransaction: Dispatch<SetStateAction<TransactionItem | null>>;
 }
 
@@ -33,6 +34,7 @@ const TransactionsTable = ({
   dataTransactions,
   coloredTransaction,
   setIsOpenDeleteDialog,
+  setIsOpenUpdateDialog,
   setSelectedTransaction,
 }: PropTypes) => {
   return (
@@ -74,7 +76,20 @@ const TransactionsTable = ({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
                   <DropdownMenuGroup>
-                    <DropdownMenuItem>Edit</DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => {
+                        setSelectedTransaction({
+                          id: t.id,
+                          date: t.date,
+                          note: t.note,
+                          categoryId: t.categoryId,
+                          amount: t.amount,
+                        });
+                        setIsOpenUpdateDialog(true);
+                      }}
+                    >
+                      Edit
+                    </DropdownMenuItem>
                     <DropdownMenuItem
                       variant="destructive"
                       onClick={() => {

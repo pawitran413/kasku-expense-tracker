@@ -14,17 +14,17 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import useAddTransaction from "./useAddTransaction";
 import { Controller } from "react-hook-form";
 import { useState } from "react";
 import { useGetCategories } from "@/hooks/useCategory";
 import AddCategoryDialog from "@/components/shared/AddCategoryDialog";
+import { useCreateTransaction } from "@/hooks/useTransaction";
 
 const FormAddTransaction = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { dataCategory } = useGetCategories();
 
-  const { control, handleSubmit, isPending, onSubmit } = useAddTransaction();
+  const { control, handleSubmit, isPending, onSubmit } = useCreateTransaction();
 
   return (
     <>
@@ -168,7 +168,7 @@ const FormAddTransaction = () => {
               )}
             />
 
-            <Button type="submit" className="mt-5">
+            <Button type="submit" className="mt-5" disabled={isPending}>
               {isPending ? "Menyimpan..." : "Simpan transaksi"}
             </Button>
           </form>

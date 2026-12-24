@@ -3,20 +3,13 @@ import Navbar from "@/components/layouts/Navbar";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import useTransaction from "@/hooks/useTransaction";
 import useSummary from "../../../hooks/useSummary";
-import { useState } from "react";
 import useDeleteTransaction from "./hooks/useDeleteTransaction";
 import DeleteTransactionDialog from "./components/DeleteTransactionDialog";
 import TransactionsTable from "./components/TransactionsTable";
 import HistoryControls from "./components/HistoryControls";
 import { useProfile } from "@/hooks/useProfile";
-
-export interface TransactionItem {
-  id: number;
-  note: string;
-  category: string;
-  date: string;
-  amount: string;
-}
+import UpdateTransactionDialog from "./components/UpdateTransactionDialog";
+import useHistoryViews from "./useHistoryViews";
 
 const HistoryViews = () => {
   const {
@@ -32,9 +25,15 @@ const HistoryViews = () => {
   } = useTransaction();
   const { dataSummary, totalThisMonth, totalTransactionPerCategory } =
     useSummary(year, month, filterCategory);
-  const [isOpenDeleteDialog, setIsOpenDeleteDialog] = useState(false);
-  const [selectedTransaction, setSelectedTransaction] =
-    useState<TransactionItem | null>(null);
+  const {
+    isOpenDeleteDialog,
+    setIsOpenDeleteDialog,
+    isOpenUpdateDialog,
+    setIsOpenUpdateDialog,
+    selectedTransaction,
+    setSelectedTransaction,
+  } = useHistoryViews();
+
   const { isPendingDeleteTransaction, onDeleteTransaction } =
     useDeleteTransaction(setIsOpenDeleteDialog);
   const { dataProfile } = useProfile();
@@ -81,6 +80,7 @@ const HistoryViews = () => {
               dataTransactions={dataTransactions}
               coloredTransaction={coloredTransaction}
               setIsOpenDeleteDialog={setIsOpenDeleteDialog}
+              setIsOpenUpdateDialog={setIsOpenUpdateDialog}
               setSelectedTransaction={setSelectedTransaction}
             />
 
@@ -94,6 +94,12 @@ const HistoryViews = () => {
           </section>
         </CardContent>
       </Card>
+
+      <UpdateTransactionDialog
+        open={isOpenUpdateDialog}
+        onOpenChange={setIsOpenUpdateDialog}
+        selectedTransaction={selectedTransaction}
+      />
     </AppShell>
   );
 };
