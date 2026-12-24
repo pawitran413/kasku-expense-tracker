@@ -52,25 +52,17 @@ export const useUpdateMonthlyBudget = ({
 }) => {
   const queryClient = useQueryClient();
 
-  const formatThousands = (val: string | number | null | undefined): string => {
-    if (!val) return "";
-
-    const cleanDigits = String(val).split(".")[0].replace(/\D/g, "");
-    if (!cleanDigits) return "";
-    return new Intl.NumberFormat("id-ID").format(Number(cleanDigits));
-  };
-
-  const unformatThousands = (val: string): string => {
-    return val.replace(/\D/g, "");
-  };
-
   const {
     control: controlMonthlyBudget,
     handleSubmit: handleSubmitMonthlyBudget,
     formState: { isDirty },
   } = useForm({
     resolver: zodResolver(UpdateSchema),
-    values: { monthlyBudget: initialData ?? "" },
+    values: {
+      monthlyBudget: initialData
+        ? initialData.split(".")[0].replace(/\D/g, "")
+        : "",
+    },
   });
 
   const { mutate, isPending } = useMutation({
@@ -97,8 +89,5 @@ export const useUpdateMonthlyBudget = ({
     isDirty,
     isPending,
     onSubmitMonthlyBudget,
-
-    formatThousands,
-    unformatThousands,
   };
 };

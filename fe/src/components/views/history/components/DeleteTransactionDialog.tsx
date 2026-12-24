@@ -9,7 +9,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import type { Dispatch, SetStateAction } from "react";
-import type { TransactionItem } from "../HistoryViews";
+import type { TransactionItem } from "../useHistoryViews";
+// import type { TransactionItem } from "../HistoryViews";
 
 interface PropTypes {
   isOpenDeleteDialog: boolean;
@@ -38,11 +39,13 @@ const DeleteTransactionDialog = ({
                   <tr>
                     <th>Tanggal:</th>
                     <td>
-                      {new Intl.DateTimeFormat("id-ID", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      }).format(new Date(selectedTransaction.date))}
+                      {selectedTransaction.date
+                        ? new Intl.DateTimeFormat("id-ID", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          }).format(new Date(selectedTransaction.date))
+                        : "-"}
                     </td>
                   </tr>
                   <tr>

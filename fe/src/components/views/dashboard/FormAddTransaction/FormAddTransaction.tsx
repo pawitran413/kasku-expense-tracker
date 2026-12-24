@@ -14,17 +14,18 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import useAddTransaction from "./useAddTransaction";
 import { Controller } from "react-hook-form";
 import { useState } from "react";
 import { useGetCategories } from "@/hooks/useCategory";
 import AddCategoryDialog from "@/components/shared/AddCategoryDialog";
+import { useCreateTransaction } from "@/hooks/useTransaction";
+import { formatThousands, unformatThousands } from "@/lib/utils";
 
 const FormAddTransaction = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { dataCategory } = useGetCategories();
 
-  const { control, handleSubmit, isPending, onSubmit } = useAddTransaction();
+  const { control, handleSubmit, isPending, onSubmit } = useCreateTransaction();
 
   return (
     <>
@@ -48,16 +49,18 @@ const FormAddTransaction = () => {
                   <InputGroup className="h-15.5 px-2.5">
                     <InputGroupInput
                       {...field}
+                      value={formatThousands(field.value)}
                       placeholder="0"
                       className="[appearance:textfield] text-[26px] font-medium placeholder:text-[26px] placeholder:font-medium [&::-webkit-inner-spin-button]:appearance-none"
-                      type="number"
+                      type="text"
                       inputMode="numeric"
-                      min={0}
-                      step={100}
                       id="amount"
                       aria-invalid={fieldState.invalid}
-                      onWheel={(e) => e.currentTarget.blur()}
                       autoComplete="off"
+                      onChange={(e) => {
+                        const rawNumber = unformatThousands(e.target.value);
+                        field.onChange(rawNumber);
+                      }}
                     />
                     <InputGroupAddon className="text-muted text-lg">
                       Rp
@@ -168,7 +171,7 @@ const FormAddTransaction = () => {
               )}
             />
 
-            <Button type="submit" className="mt-5">
+            <Button type="submit" className="mt-5" disabled={isPending}>
               {isPending ? "Menyimpan..." : "Simpan transaksi"}
             </Button>
           </form>
