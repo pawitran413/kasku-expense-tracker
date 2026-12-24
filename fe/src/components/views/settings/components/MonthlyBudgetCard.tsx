@@ -7,6 +7,7 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { useUpdateMonthlyBudget, type Profile } from "@/hooks/useProfile";
+import { formatThousands, unformatThousands } from "@/lib/utils";
 import { Controller } from "react-hook-form";
 
 interface PropTypes {
@@ -20,9 +21,6 @@ const MonthlyBudgetCard = ({ dataProfile }: PropTypes) => {
     isDirty,
     isPending,
     onSubmitMonthlyBudget,
-
-    formatThousands,
-    unformatThousands,
   } = useUpdateMonthlyBudget({
     initialData: dataProfile?.monthlyBudget ?? null,
   });
@@ -42,7 +40,7 @@ const MonthlyBudgetCard = ({ dataProfile }: PropTypes) => {
             control={controlMonthlyBudget}
             render={({ field, fieldState }) => (
               <Field className="flex flex-col gap-1.5">
-                <FieldLabel htmlFor="note">
+                <FieldLabel htmlFor="monthlyBudget">
                   Batas pengeluaran per bulan
                 </FieldLabel>
                 <InputGroup className="h-12.5 px-2.5">
@@ -53,10 +51,7 @@ const MonthlyBudgetCard = ({ dataProfile }: PropTypes) => {
                     className="[appearance:textfield] text-[24px] font-medium placeholder:text-[24px] placeholder:font-medium [&::-webkit-inner-spin-button]:appearance-none"
                     type="text"
                     inputMode="numeric"
-                    min={0}
-                    step={100}
-                    id="amount"
-                    onWheel={(e) => e.currentTarget.blur()}
+                    id="monthlyBudget"
                     autoComplete="off"
                     aria-invalid={fieldState.invalid}
                     onChange={(e) => {
